@@ -1,5 +1,5 @@
 // POST /api/generate — mulai satu generate beneran.
-// Body: { type: "image"|"video", prompt, model: "<mode>-<base>", params: {...} }
+// Body: { type: "image"|"video", prompt, model: "<model_id persis dari katalog>", params: {...} }
 // Balik: { ok: true, run_id, status } — pantau lewat GET /api/runs/<run_id>.
 import { guard, readJson, sendJson, sendError, upstream, getWorkspaceId, getProjectId, randomUUID, runIdOf } from "./_lib.js";
 

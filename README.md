@@ -9,10 +9,12 @@ pernah sampai ke browser**.
 Struktur:
 
 ```
-public/            Frontend (index.html + assets/) — desain & katalog sama
-                   seperti versi demo: Beranda, Playground Image (66 model),
-                   Playground Video (33 model), Playground Motion
-                   (6 model Kling Motion), Galeri.
+public/            Frontend (index.html + assets/) — Beranda,
+                   Playground Image (106 model), Playground Video
+                   (96 model), Playground Motion (6 model), Galeri.
+                   Katalognya dibangun dari daftar model ASLI yang bisa
+                   diakses akun ini (model_id + skema parameter persis
+                   dari provider), satu entri per nama tanpa kembar.
 api/               Fungsi serverless Vercel:
   config.js          GET  /api/config          status kunci & konfigurasi (publik)
   login.js           POST /api/login           tukar password -> cookie sesi
