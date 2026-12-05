@@ -23,11 +23,15 @@ try {
 
 const routes = new Map();
 async function loadRoutes() {
-  const names = ["config", "login", "logout", "generate", "upload", "upload-init", "upload-complete", "download", "stats"];
+  const names = ["config", "login", "logout", "generate", "upload", "upload-init", "upload-complete", "download", "stats", "gallery", "gallery-save"];
   for (const n of names) {
     const mod = await import(new URL(`../api/${n}.js`, import.meta.url));
     routes.set(`/api/${n}`, mod.default);
   }
+  const gAuth = await import(new URL("../api/auth/google.js", import.meta.url));
+  routes.set("/api/auth/google", gAuth.default);
+  const gCb = await import(new URL("../api/auth/google/callback.js", import.meta.url));
+  routes.set("/api/auth/google/callback", gCb.default);
   const runMod = await import(new URL("../api/runs/[id].js", import.meta.url));
   routes.set("RUNS", runMod.default);
 }

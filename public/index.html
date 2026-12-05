@@ -489,7 +489,7 @@
       .gal-card .t { font-family: "Clash Display", sans-serif; font-weight: 600; font-size: 1.12rem; }
       .gal-card .prompt { margin-top: .3rem; font-size: .92rem; color: var(--ink-soft); text-shadow: 0 1px 8px rgba(10,60,120,.32); }
       .gal-card .show-meta { margin-top: .75rem; }
-      .gal-card .gal-use { margin-top: 1rem; width: 100%; }
+      .gal-card .gal-drive { margin-top: 1rem; width: 100%; }
 
       /* cuplikan film di beranda — pemutar besar di kiri + daftar thumbnail di kanan */
       .film { padding-top: 1rem; }
@@ -864,6 +864,10 @@
       .res-item img, .res-item video { width: 100%; height: auto; display: block; border-radius: 18px; }
       .res-actions { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: .6rem; }
       .res-err { color: var(--ink-soft); margin: 0; }
+      .res-save-note { margin: -.4rem 0 0; font-size: .88rem; color: var(--ink-soft); }
+      .gal-card figure a { display: block; position: relative; }
+      .gal-card figure img.gal-vid-thumb { aspect-ratio: 16/9; }
+      .play-badge { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 2.1rem; color: #ffffff; text-shadow: 0 2px 16px rgba(0,0,0,.7); pointer-events: none; }
       #loginGate { position: fixed; inset: 0; z-index: 300; display: none; align-items: center; justify-content: center; padding: 1.2rem; background: rgba(8, 22, 40, .48); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
       #loginGate.show { display: flex; }
       .login-card { width: min(24rem, 100%); padding: 1.6rem; border-radius: 24px; }
@@ -1259,109 +1263,21 @@
         <div class="wrap">
           <div class="sec-head">
             <h2>Galeri hasil <span class="gold-text">generate</span></h2>
-            <p>Kumpulan hasil generate dari Studio — gambar dan video — masing-masing dilabeli model dan parameter yang dipakai. Klik “Pakai Prompt Ini di Studio” pada kartu gambar untuk mencoba prompt yang sama, dan putar hasil videonya langsung di kartunya.</p>
+            <p>Kumpulan hasil generate asli dari Studio situs ini — gambar, video, dan motion — tersimpan otomatis ke Drive dan tampil di sini untuk semua pengunjung, masing-masing dilabeli model dan tanggalnya. Klik gambar untuk membukanya ukuran penuh, dan putar hasil videonya lewat tombol putar di kartunya.</p>
           </div>
-          <h3 class="gal-sub first">Hasil Gambar</h3>
-          <div class="gal-grid" id="galImgGrid">
-            <article class="glass gal-card">
-              <figure><img src="assets/helm-kaca.png" alt="Helm ranger berbahan kaca cair transparan dengan aksen emas dan visor hitam" style="aspect-ratio:1/1" /></figure>
-              <div class="cap">
-                <div class="t">Helm Kaca Cair</div>
-                <p class="prompt">Helm ranger berbahan kaca cair transparan dengan aksen emas, visor hitam glossy, foto produk studio di atas latar putih bersih.</p>
-                <div class="show-meta">
-                  <span class="model">Nano Banana 2.1</span>
-                  <span>1:1 · 2K · PNG</span>
-                </div>
-                <button class="btn btn-gold gal-use" type="button" data-model="nano-banana-2-1" data-prompt="Helm ranger berbahan kaca cair transparan dengan aksen emas, visor hitam glossy, foto produk studio di atas latar putih bersih.">Pakai Prompt Ini di Studio</button>
-              </div>
-            </article>
-            <article class="glass gal-card">
-              <figure><img src="assets/hasil-potret.png" alt="Potret studio perempuan muda bersweater rajut putih berlatar langit biru dan awan" style="aspect-ratio:1/1" /></figure>
-              <div class="cap">
-                <div class="t">Potret Langit Biru</div>
-                <p class="prompt">Potret studio perempuan muda bersweater rajut putih berlatar langit biru dan awan putih, cahaya matahari lembut, detail tajam.</p>
-                <div class="show-meta">
-                  <span class="model">Seedream 5.5</span>
-                  <span>1:1 · 2K · PNG</span>
-                </div>
-                <button class="btn btn-gold gal-use" type="button" data-model="seedream-5-5" data-prompt="Potret studio perempuan muda bersweater rajut putih berlatar langit biru dan awan putih, cahaya matahari lembut, detail tajam.">Pakai Prompt Ini di Studio</button>
-              </div>
-            </article>
-            <article class="glass gal-card">
-              <figure><img src="assets/hasil-serigala.png" alt="Serigala putih berbulu lebat memakai bandana merah di hutan hijau disinari cahaya pagi" style="aspect-ratio:1/1" /></figure>
-              <div class="cap">
-                <div class="t">Serigala Bandana Merah</div>
-                <p class="prompt">Serigala putih berbulu lebat memakai bandana merah, berdiri di hutan hijau disinari cahaya pagi, fotorealistik, detail bulu tajam.</p>
-                <div class="show-meta">
-                  <span class="model">Seedream 5.5</span>
-                  <span>1:1 · 2K · PNG</span>
-                </div>
-                <button class="btn btn-gold gal-use" type="button" data-model="seedream-5-5" data-prompt="Serigala putih berbulu lebat memakai bandana merah, berdiri di hutan hijau disinari cahaya pagi, fotorealistik, detail bulu tajam.">Pakai Prompt Ini di Studio</button>
-              </div>
-            </article>
-            <article class="glass gal-card">
-              <figure><img src="assets/hasil-menara.png" alt="Menara futuristik dari kaca cair transparan melayang di atas awan putih di bawah langit biru" style="aspect-ratio:1/1" /></figure>
-              <div class="cap">
-                <div class="t">Menara Kaca di Atas Awan</div>
-                <p class="prompt">Menara futuristik dari kaca cair transparan melayang di atas awan putih, langit biru cerah, tetesan air dan refraksi pelangi.</p>
-                <div class="show-meta">
-                  <span class="model">Nano Banana 2.1</span>
-                  <span>1:1 · 2K · PNG</span>
-                </div>
-                <button class="btn btn-gold gal-use" type="button" data-model="nano-banana-2-1" data-prompt="Menara futuristik dari kaca cair transparan melayang di atas awan putih, langit biru cerah, tetesan air dan refraksi pelangi.">Pakai Prompt Ini di Studio</button>
-              </div>
-            </article>
+          <div class="glass stats-empty" id="galLoading">
+            <div class="t">Memuat galeri…</div>
+            <p>Sedang mengambil hasil generate terbaru.</p>
           </div>
-          <h3 class="gal-sub">Hasil Video</h3>
-          <div class="gal-grid" id="galVidGrid">
-            <article class="glass gal-card">
-              <figure><video src="assets/kucing-samurai.mp4" poster="assets/kucing-samurai-poster.jpg" controls muted loop playsinline preload="metadata" aria-label="Film pendek Kucing Samurai versus Ninja: kucing oren bertopi caping berkatana melawan para ninja di ladang ilalang"></video></figure>
-              <div class="cap">
-                <div class="t">Kucing Samurai vs Ninja</div>
-                <p class="prompt">Seekor kucing oren bertopi caping dengan katana di punggung menerobos kepungan para ninja di ladang ilalang, lalu melompat ke perahu untuk kabur.</p>
-                <div class="show-meta">
-                  <span class="model">Film Pendek</span>
-                  <span>Ladang Ilalang</span>
-                  <span>16:9 · 30 detik</span>
-                </div>
-              </div>
-            </article>
-            <article class="glass gal-card">
-              <figure><video src="assets/golem-salju.mp4" poster="assets/golem-salju-poster.jpg" controls muted loop playsinline preload="metadata" aria-label="Trailer sinematik: penjelajah bersyal merah dan serigala mekanik berhadapan dengan golem batu raksasa di pegunungan salju"></video></figure>
-              <div class="cap">
-                <div class="t">Penjelajah Salju &amp; Golem Batu</div>
-                <p class="prompt">Penjelajah muda bersyal merah dan serigala mekaniknya berlutut di hadapan golem batu raksasa yang baru terbangun — inti dadanya menyala terang, matanya membuka.</p>
-                <div class="show-meta">
-                  <span class="model">Trailer</span>
-                  <span>Pegunungan Salju</span>
-                  <span>16:9 · 30 detik</span>
-                </div>
-              </div>
-            </article>
-            <article class="glass gal-card">
-              <figure><video src="assets/kereta-salju.mp4" poster="assets/kereta-salju-poster.jpg" controls muted loop playsinline preload="metadata" aria-label="Trailer sinematik: pendaki berlari menembus badai salju menuju gerbong kereta yang terdampar di pegunungan"></video></figure>
-              <div class="cap">
-                <div class="t">Gerbong Terakhir di Salju</div>
-                <p class="prompt">Seorang pendaki berlari menembus badai salju menyusuri rel, menuju gerbong kereta terakhir yang terdampar di pegunungan.</p>
-                <div class="show-meta">
-                  <span class="model">Trailer</span>
-                  <span>Rel Pegunungan Salju</span>
-                  <span>16:9 · 30 detik</span>
-                </div>
-              </div>
-            </article>
-            <article class="glass gal-card">
-              <figure><video src="assets/kejar-mobil.mp4" poster="assets/kejar-mobil-poster.jpg" controls muted loop playsinline preload="metadata" aria-label="Trailer sinematik: dua agen melaju kencang dalam kejar-kejaran mobil di jalan raya"></video></figure>
-              <div class="cap">
-                <div class="t">Kejar-kejaran di Jalan Raya</div>
-                <p class="prompt">Dua agen melaju kencang membelah jalan raya — sang pengemudi fokus penuh di balik kemudi, rekannya memantau pergerakan dari tablet.</p>
-                <div class="show-meta">
-                  <span class="model">Trailer</span>
-                  <span>Jalan Raya Pesisir</span>
-                  <span>16:9 · 15 detik</span>
-                </div>
-              </div>
-            </article>
+          <div class="glass stats-empty" id="galEmpty" hidden>
+            <div class="t">Galeri masih kosong</div>
+            <p>Belum ada hasil generate — hasil generate pertama akan tampil di sini.</p>
+          </div>
+          <div id="galContent" hidden>
+            <h3 class="gal-sub first" id="galImgHead">Hasil Gambar</h3>
+            <div class="gal-grid" id="galImgGrid"></div>
+            <h3 class="gal-sub" id="galVidHead">Hasil Video &amp; Motion</h3>
+            <div class="gal-grid" id="galVidGrid"></div>
           </div>
         </div>
       </section>
@@ -1593,6 +1509,103 @@
         };
         if (startHash === "statistik") loadStats();
 
+        /* ---------- galeri hasil asli (tersimpan di Drive) ----------
+           Isi halaman Galeri diambil dari /api/gallery: hasil generate
+           beneran yang sudah tersimpan ke Drive pemilik situs, terbaru
+           di depan, untuk semua pengunjung. Belum ada hasil / Drive
+           belum terhubung -> keadaan kosong yang netral, bukan error.
+           Setiap tab Galeri dibuka, daftar dimuat ulang. */
+        function galSetState(which) {
+          var l = document.getElementById("galLoading");
+          var e = document.getElementById("galEmpty");
+          var c = document.getElementById("galContent");
+          if (l) l.hidden = which !== "loading";
+          if (e) e.hidden = which !== "empty";
+          if (c) c.hidden = which !== "content";
+        }
+        function galDateLabel(iso) {
+          try {
+            var d = new Date(iso);
+            if (isNaN(d.getTime())) return "";
+            return d.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+          } catch (e) { return ""; }
+        }
+        function galCard(item) {
+          var isImg = item.type === "image";
+          var viewUrl = "https://drive.google.com/file/d/" + item.fileId + "/view";
+          var card = document.createElement("article");
+          card.className = "glass gal-card";
+          var fig = document.createElement("figure");
+          var link = document.createElement("a");
+          link.href = viewUrl; link.target = "_blank"; link.rel = "noopener";
+          var img = document.createElement("img");
+          img.src = "https://drive.google.com/thumbnail?id=" + item.fileId + "&sz=w1200";
+          img.alt = "Hasil generate " + (item.model_name || "Model");
+          img.loading = "lazy";
+          if (!isImg) img.className = "gal-vid-thumb";
+          link.appendChild(img);
+          if (!isImg) {
+            var badge = document.createElement("span");
+            badge.className = "play-badge"; badge.textContent = "▶";
+            link.appendChild(badge);
+          }
+          fig.appendChild(link);
+          card.appendChild(fig);
+          var cap = document.createElement("div");
+          cap.className = "cap";
+          var t = document.createElement("div");
+          t.className = "t"; t.textContent = item.model_name || "Model";
+          var meta = document.createElement("div");
+          meta.className = "show-meta";
+          var kind = document.createElement("span");
+          kind.className = "model";
+          kind.textContent = isImg ? "Gambar" : (item.type === "motion" ? "Motion" : "Video");
+          meta.appendChild(kind);
+          var dl = galDateLabel(item.created_at);
+          if (dl) { var ds = document.createElement("span"); ds.textContent = dl; meta.appendChild(ds); }
+          cap.appendChild(t); cap.appendChild(meta);
+          if (!isImg) {
+            var btn = document.createElement("a");
+            btn.className = "btn btn-gold gal-drive";
+            btn.href = viewUrl; btn.target = "_blank"; btn.rel = "noopener";
+            btn.textContent = "Putar di Drive";
+            cap.appendChild(btn);
+          }
+          card.appendChild(cap);
+          return card;
+        }
+        async function loadGallery() {
+          if (!document.getElementById("galContent")) return;
+          galSetState("loading");
+          try {
+            var res = await fetch("/api/gallery", { headers: { "Accept": "application/json" } });
+            var d = await res.json();
+            var items = (d && Array.isArray(d.items)) ? d.items : [];
+            if (!items.length) { galSetState("empty"); return; }
+            var imgGrid = document.getElementById("galImgGrid");
+            var vidGrid = document.getElementById("galVidGrid");
+            imgGrid.innerHTML = ""; vidGrid.innerHTML = "";
+            var nImg = 0, nVid = 0;
+            items.forEach(function (it) {
+              if (it.type === "image") { imgGrid.appendChild(galCard(it)); nImg++; }
+              else { vidGrid.appendChild(galCard(it)); nVid++; }
+            });
+            document.getElementById("galImgHead").hidden = nImg === 0;
+            imgGrid.hidden = nImg === 0;
+            document.getElementById("galVidHead").hidden = nVid === 0;
+            vidGrid.hidden = nVid === 0;
+            galSetState("content");
+          } catch (e) {
+            galSetState("empty");
+          }
+        }
+        var showPageWithGallery = showPage;
+        showPage = function (name, updateHash) {
+          showPageWithGallery(name, updateHash);
+          if (name === "galeri") loadGallery();
+        };
+        if (startHash === "galeri") loadGallery();
+
         /* ---------- id pengunjung anonim (untuk perkiraan "orang") ----------
            Cookie acak buatan browser sendiri, awet 1 tahun, tanpa data
            pribadi. Dikirim ikut generate supaya server bisa memperkirakan
@@ -1731,50 +1744,24 @@
           wrap.appendChild(act);
           return wrap;
         }
-        function addToGallery(isVideo, item) {
-          var grid = document.getElementById(isVideo ? "galVidGrid" : "galImgGrid");
-          if (!grid) return;
-          var card = document.createElement("article");
-          card.className = "glass gal-card";
-          var fig = document.createElement("figure");
-          if (isVideo) {
-            var v = document.createElement("video");
-            v.src = item.url; v.controls = true; v.muted = true; v.loop = true; v.playsInline = true; v.preload = "metadata";
-            fig.appendChild(v);
-          } else {
-            var img = document.createElement("img");
-            img.src = item.url; img.alt = item.prompt || item.modelName; img.style.aspectRatio = "1/1";
-            fig.appendChild(img);
-          }
-          card.appendChild(fig);
-          var cap = document.createElement("div");
-          cap.className = "cap";
-          var t = document.createElement("div");
-          t.className = "t"; t.textContent = item.modelName;
-          var p = document.createElement("p");
-          p.className = "prompt"; p.textContent = item.prompt || "—";
-          var meta = document.createElement("div");
-          meta.className = "show-meta";
-          var ms = document.createElement("span");
-          ms.className = "model"; ms.textContent = item.modelName;
-          var ps = document.createElement("span");
-          ps.textContent = item.paramsLine || "";
-          meta.appendChild(ms); meta.appendChild(ps);
-          cap.appendChild(t); cap.appendChild(p); cap.appendChild(meta);
-          if (!isVideo) {
-            var b = document.createElement("button");
-            b.type = "button"; b.className = "btn btn-gold gal-use"; b.textContent = "Pakai Prompt Ini di Studio";
-            b.setAttribute("data-model", item.base); b.setAttribute("data-prompt", item.prompt || "");
-            b.addEventListener("click", function () {
-              imageStudio.selectByBase(b.getAttribute("data-model"));
-              imageStudio.setPrompt(b.getAttribute("data-prompt"));
-              imageStudio.clearMsg();
-              gotoGenerate();
-            });
-            cap.appendChild(b);
-          }
-          card.appendChild(cap);
-          grid.insertBefore(card, grid.firstChild);
+        /* ---------- simpan hasil ke Drive (Galeri publik) ----------
+           Dipanggil sekali per hasil saat run selesai. Server menyimpan
+           file ke Drive pemilik situs + mencatatnya ke indeks Galeri.
+           Fire-and-forget: Drive belum terhubung -> server membalas
+           configured:false dan catatan kecil ini hilang diam-diam;
+           generate pengguna tidak pernah terganggu urusan simpan. */
+        function saveToGallery(runId, kind, modelName, resultUrl, noteEl) {
+          fetch("/api/gallery-save", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ run_id: runId, type: kind, model_name: modelName, result_url: resultUrl })
+          }).then(function (r) { return r.json().catch(function () { return null; }); })
+            .then(function (d) {
+              if (!noteEl) return;
+              if (d && d.configured && (d.saved || d.duplicate)) noteEl.textContent = "Tersimpan di Galeri ✓";
+              else noteEl.remove();
+            })
+            .catch(function () { if (noteEl) noteEl.remove(); });
         }
         async function runRealGenerate(ctx) {
           var cfg = ctx.cfg, state = ctx.state, req = ctx.req, specs = ctx.specs;
@@ -1815,12 +1802,16 @@
             var outs = (done.outputs || []).filter(function (o) { return o && o.url; });
             if (!outs.length) throw new Error("Proses selesai tapi tidak ada hasil yang diterima. Coba lagi.");
             // 5) Tampilkan hasil di Studio + masukkan ke Galeri.
-            var paramsLine = buildParamsLine(req);
+            var galKind = cfg.noun === "motion" ? "motion" : cfg.kind;
             outs.forEach(function (o) {
               resultEl.appendChild(buildResultItem(o.url, isVideo));
-              addToGallery(isVideo, { url: o.url, modelName: state.model.name, base: state.model.base, prompt: prompt, paramsLine: paramsLine });
+              var note = document.createElement("p");
+              note.className = "res-save-note";
+              note.textContent = "Menyimpan ke Drive…";
+              resultEl.appendChild(note);
+              saveToGallery(gen.run_id, galKind, state.model.name, o.url, note);
             });
-            msgEl.textContent = "Selesai! Hasilnya tampil di bawah dan sudah masuk Galeri.";
+            msgEl.textContent = "Selesai! Hasilnya tampil di bawah.";
           } catch (e) {
             msgEl.textContent = e.message || "Generate gagal. Coba lagi.";
             var err = document.createElement("p");
@@ -2272,16 +2263,6 @@
           gotoGenerate();
         });
 
-        /* ---------- galeri: pakai prompt dari kartu galeri ---------- */
-        document.querySelectorAll(".gal-use").forEach(function (b) {
-          b.addEventListener("click", function () {
-            imageStudio.selectByBase(b.getAttribute("data-model"));
-            imageStudio.setPrompt(b.getAttribute("data-prompt"));
-            imageStudio.clearMsg();
-            gotoGenerate();
-          });
-        });
-
         /* ---------- cuplikan film di beranda ----------
            Video diputar senyap & berulang secara DEFAULT (audio mati);
            audio bisa dinyalakan / dimatikan lewat ikon speaker di pojok
@@ -2289,10 +2270,6 @@
            videonya keluar dari layar. Video di Galeri juga mulai dari
            mati (atribut muted) dan bisa dinyalakan lewat kontrolnya. */
         var filmAudioOn = false;
-        document.querySelectorAll("#galeri video").forEach(function (galVideo) {
-          galVideo.muted = true;
-          galVideo.defaultMuted = true;
-        });
         var berandaPage = document.querySelector('[data-page="beranda"]');
         document.querySelectorAll(".film-card video").forEach(function (filmVideo) {
           filmVideo.muted = !filmAudioOn;

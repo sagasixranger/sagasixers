@@ -260,6 +260,28 @@ async function redisPipeline(commands, timeoutMs = 2500) {
   return restPipeline(cfg, commands, timeoutMs);
 }
 
+// Pintu generik ke store yang sama untuk fitur lain (indeks Galeri di
+// api/_drive.js & api/gallery-save.js memakai store ini juga — satu
+// database milik situs untuk statistik + galeri). Melempar error bila
+// store belum terpasang / tidak terjangkau; pemanggil yang menelan.
+export async function storePipeline(commands, timeoutMs = 5000) {
+  return redisPipeline(commands, timeoutMs);
+}
+export const storeConfigured = statsConfigured;
+
+// Stempel waktu ISO menurut Asia/Jakarta (dengan offset +07:00 eksplisit),
+// untuk tanggal tampil di kartu Galeri.
+const wibPartsFmt = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Jakarta",
+  year: "numeric", month: "2-digit", day: "2-digit",
+  hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23",
+});
+export function wibNowIso(date = new Date()) {
+  const p = {};
+  for (const part of wibPartsFmt.formatToParts(date)) p[part.type] = part.value;
+  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}+07:00`;
+}
+
 const cleanName = (s, fallback) => {
   const v = String(s == null ? "" : s).replace(/[\x00-\x1f\x7f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
   return v || fallback;

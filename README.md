@@ -213,6 +213,62 @@ Setelah itu buka tab Statistik — angka mulai terisi sejak generate
 pertama setelah store tersambung (generate sebelum itu tidak bisa
 ditarik mundur).
 
+## 9. Galeri Drive (opsional, sekali pasang)
+
+Setiap hasil generate yang berhasil otomatis tersimpan ke **Google
+Drive milikmu sendiri**, di folder **"RangerSagasix — Hasil Generate"**,
+dan halaman **Galeri** menampilkan hasil-hasil asli itu untuk semua
+pengunjung (kartu contoh statis yang lama sudah dihapus). Indeks
+galerinya tinggal di store yang sama dengan Statistik (bagian 8), jadi
+**bagian 8 harus sudah terpasang lebih dulu**. Ganti API key layanan
+generate tidak memengaruhi galeri sama sekali.
+
+Izin yang diminta hanya `drive.file` — aplikasi hanya bisa melihat dan
+menyentuh file/folder yang ia buat sendiri, bukan seluruh Drive-mu.
+File hasil diberi izin baca "siapa pun yang punya tautan" supaya
+thumbnail Galeri bisa tampil untuk pengunjung.
+
+Checklist pasang (sekali saja):
+
+1. Buka [Google Cloud Console](https://console.cloud.google.com) →
+   buat project baru (nama bebas, mis. "RangerSagasix").
+2. **APIs & Services → Library** → cari **Google Drive API** → **Enable**.
+3. **APIs & Services → OAuth consent screen** → tipe **External** → isi
+   nama aplikasi + email → **Publish app** (status Production).
+   *Penting: biarkan Production — kalau masih "Testing", refresh token
+   kedaluwarsa dalam 7 hari dan simpan otomatis berhenti. Saat pertama
+   menghubungkan akan muncul peringatan "aplikasi belum terverifikasi"
+   — itu wajar untuk aplikasi pribadi; klik **Advanced → Go to
+   RangerSagasix** untuk lanjut.*
+4. **APIs & Services → Credentials → Create Credentials → OAuth client
+   ID** → tipe **Web application** → di **Authorized redirect URIs**
+   tambahkan dua baris persis ini:
+   - `https://sagasix.top/api/auth/google/callback`
+   - `https://sagasixers.vercel.app/api/auth/google/callback`
+   
+   (sesuaikan baris kedua dengan domain vercel.app project-mu bila beda)
+5. Salin **Client ID** dan **Client Secret** hasilnya → Vercel →
+   Settings → Environment Variables (Production): `GOOGLE_CLIENT_ID`
+   dan `GOOGLE_CLIENT_SECRET` → **Redeploy**.
+6. Buka `https://sagasix.top` → login ke situs seperti biasa → kunjungi
+   `https://sagasix.top/api/auth/google` → pilih akun Google-mu → klik
+   **Allow**. Halaman hasil menampilkan **refresh token satu kali**.
+7. Salin token itu ke Vercel sebagai `GOOGLE_REFRESH_TOKEN`
+   (Production) → **Redeploy**. Perlakukan token seperti password:
+   jangan dibagikan, jangan ditempel di chat/GitHub.
+8. Selesai — generate satu gambar untuk tes, lalu buka tab **Galeri**:
+   hasilmu tampil di sana dan file aslinya ada di Drive-mu di folder
+   "RangerSagasix — Hasil Generate".
+
+Catatan jujur:
+
+- File sangat besar (video panjang) bisa gagal tersimpan bila melewati
+  batas waktu fungsi server (60 detik) atau batas unduh 200 MB — file
+  seperti itu cukup tidak tampil di Galeri; generate-nya sendiri tetap
+  berhasil dan hasilnya tetap bisa diunduh dari Studio.
+- Hasil yang tersimpan sebelum fitur ini terpasang tidak ikut tampil —
+  Galeri mulai terisi sejak generate pertama setelah langkah 7.
+
 ## Catatan keamanan
 
 - API key hanya dibaca dari environment server (`FLORA_API_KEY`) —
@@ -221,3 +277,9 @@ ditarik mundur).
   menyebut nama layanan upstream.
 - Unduhan hasil lewat `/api/download` hanya mengizinkan host
   penyimpanan hasil resmi, bukan proxy terbuka.
+- Simpan ke Drive (`/api/gallery-save`) memakai daftar host yang sama,
+  wajib sesi situs bila `SITE_PASSWORD` diisi, dan didedupe per run —
+  bukan proxy unggah terbuka. Kredensial Google hanya dari env server,
+  refresh token tidak pernah dilog atau dikirim ke browser; rute
+  hubungkan Drive (`/api/auth/google`) berada di balik gerbang password
+  situs yang sama.

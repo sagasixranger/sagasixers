@@ -182,6 +182,18 @@ export async function completeUpload(assetId) {
   return upstream(`/assets/${encodeURIComponent(assetId)}/complete`, { method: "POST" });
 }
 
+// Host penyimpanan hasil generate yang diizinkan untuk diunduh server
+// (dipakai /api/download DAN /api/gallery-save — satu daftar, satu sumber,
+// supaya tidak ada proxy unduhan terbuka).
+export const RESULT_HOST_SUFFIXES = ["storage.googleapis.com", "amazonaws.com", "flora.ai"];
+export function isAllowedResultUrl(raw) {
+  try {
+    const parsed = new URL(String(raw || ""));
+    const host = parsed.hostname.toLowerCase();
+    return parsed.protocol === "https:" && RESULT_HOST_SUFFIXES.some((s) => host === s || host.endsWith("." + s));
+  } catch { return false; }
+}
+
 export const ALLOWED_UPLOAD_TYPES = [
   "image/jpeg", "image/png", "image/webp", "image/gif", "image/avif", "image/heic", "image/heif",
   "video/mp4", "video/webm", "video/quicktime",
@@ -254,6 +266,16 @@ export function sessionCookieHeader() {
 }
 export function clearCookieHeader() {
   return `${SESSION_COOKIE}=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0`;
+}
+
+// Origin publik request ini (untuk menyusun redirect URI OAuth) —
+// di belakang proxy Vercel, host/proto asli ada di header x-forwarded-*.
+export function requestOrigin(req) {
+  const host = req.headers["x-forwarded-host"] || req.headers.host || "localhost";
+  const firstHost = String(host).split(",")[0].trim();
+  const proto = req.headers["x-forwarded-proto"]
+    || (firstHost.includes("localhost") || firstHost.startsWith("127.") ? "http" : "https");
+  return `${proto}://${firstHost}`;
 }
 
 // Bungkus handler: gerbang auth + penanganan error terpusat.
