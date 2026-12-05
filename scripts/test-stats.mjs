@@ -15,6 +15,7 @@ delete process.env.KV_REST_API_URL;
 delete process.env.KV_REST_API_TOKEN;
 delete process.env.UPSTASH_REDIS_REST_URL;
 delete process.env.UPSTASH_REDIS_REST_TOKEN;
+delete process.env.REDIS_URL; // suite ini khusus jalur REST — REDIS_URL diuji di test-stats-resp.mjs
 
 // ---------- mock Upstash REST ----------
 const strings = new Map(), hashes = new Map(), hlls = new Map();

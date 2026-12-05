@@ -1,13 +1,17 @@
 // RangerSagasix — statistik generate, disimpan di database MILIK SITUS
-// SENDIRI (Upstash Redis / Vercel KV lewat REST API, fetch polos tanpa
-// dependensi). Statistik TIDAK terikat ke API key layanan generate:
-// ganti key, kredit habis, top up lagi — hitungan di sini tidak pernah
-// ikut reset, karena yang menyimpan adalah store situs ini sendiri.
+// SENDIRI (Upstash Redis). Statistik TIDAK terikat ke API key layanan
+// generate: ganti key, kredit habis, top up lagi — hitungan di sini tidak
+// pernah ikut reset, karena yang menyimpan adalah store situs ini sendiri.
 //
-// Env yang dibaca (dicek tiap panggilan, bukan saat modul dimuat):
-//   KV_REST_API_URL + KV_REST_API_TOKEN            (diisi otomatis Vercel KV)
-//   UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN (Upstash manual)
-// Kalau dua-duanya tidak ada: fitur statistik nonaktif dengan anggun —
+// Transport yang didukung (dipilih otomatis, dicek tiap panggilan —
+// bukan saat modul dimuat — dengan urutan prioritas):
+//   1. REST: KV_REST_API_URL + KV_REST_API_TOKEN (diisi otomatis Vercel KV)
+//      atau UPSTASH_REDIS_REST_URL + UPSTASH_REDIS_REST_TOKEN (Upstash manual)
+//   2. RESP: REDIS_URL (rediss://default:<password>@<host>:<port>) —
+//      inilah SATU-SATUNYA env yang disuntikkan integrasi Upstash lewat
+//      Vercel Marketplace. Dihubungi langsung lewat protokol Redis (RESP)
+//      di atas TLS memakai node:tls, tetap tanpa dependensi npm.
+// Kalau tidak ada satu pun: fitur statistik nonaktif dengan anggun —
 // generate tetap jalan normal, /api/stats membalas { configured: false }.
 //
 // Model data (tanggal = hari Asia/Jakarta, format YYYY-MM-DD):
@@ -18,13 +22,25 @@
 //   stats:models:ids                     HASH     nama model -> model_id terakhir
 //   stats:day:<tgl>:uniq                 HLL      perkiraan orang unik per hari
 
+import { connect as tlsConnect } from "node:tls";
+import { connect as netConnect } from "node:net";
+
 const TYPES = ["image", "video", "motion"];
 
 export function statsConfig() {
   const url = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || "";
   const token = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || "";
-  if (!url || !token) return null;
-  return { url: url.replace(/\/+$/, ""), token };
+  if (url && token) return { mode: "rest", url: url.replace(/\/+$/, ""), token };
+  const redisUrl = String(process.env.REDIS_URL || "").trim();
+  if (redisUrl) {
+    try {
+      const u = new URL(redisUrl);
+      if ((u.protocol === "rediss:" || u.protocol === "redis:") && u.hostname) {
+        return { mode: "resp", redisUrl };
+      }
+    } catch { /* REDIS_URL tidak valid — anggap store belum terpasang */ }
+  }
+  return null;
 }
 
 export const statsConfigured = () => Boolean(statsConfig());
@@ -41,11 +57,10 @@ export function wibDateKey(date = new Date()) {
   return wibFmt.format(date);
 }
 
+// ---------- Transport 1: REST (Upstash / Vercel KV) ----------
 // Satu round-trip pipeline ke Upstash REST. Melempar error pada kegagalan
 // apa pun — pemanggil yang memutuskan cara menelan errornya.
-async function redisPipeline(commands, timeoutMs = 2500) {
-  const cfg = statsConfig();
-  if (!cfg) throw new Error("stats store not configured");
+async function restPipeline(cfg, commands, timeoutMs) {
   let res;
   try {
     res = await fetch(`${cfg.url}/pipeline`, {
@@ -64,6 +79,185 @@ async function redisPipeline(commands, timeoutMs = 2500) {
     if (entry && entry.error) throw new Error(`stats store command error: ${entry.error}`);
     return entry ? entry.result : null;
   });
+}
+
+// ---------- Transport 2: RESP langsung lewat (TLS) socket ----------
+// Klien Redis minimal satu-tembak: buka koneksi, AUTH (+SELECT bila
+// perlu), kirim SEMUA perintah sekaligus (pipeline), baca semua balasan,
+// tutup. Tanpa koneksi menggantung — cocok untuk fungsi serverless.
+
+function parseRedisUrl(raw) {
+  const u = new URL(raw);
+  const tls = u.protocol === "rediss:";
+  const port = u.port ? Number(u.port) : (tls ? 6380 : 6379);
+  const username = u.username ? decodeURIComponent(u.username) : "";
+  const password = u.password ? decodeURIComponent(u.password) : "";
+  const dbRaw = u.pathname && u.pathname.length > 1 ? Number(u.pathname.slice(1)) : 0;
+  return {
+    tls,
+    host: u.hostname,
+    port: Number.isInteger(port) && port > 0 ? port : (tls ? 6380 : 6379),
+    username,
+    password,
+    db: Number.isInteger(dbRaw) && dbRaw > 0 ? dbRaw : 0,
+  };
+}
+
+function encodeRespCommand(args) {
+  let out = `*${args.length}\r\n`;
+  for (const a of args) {
+    const s = String(a);
+    out += `$${Buffer.byteLength(s, "utf8")}\r\n${s}\r\n`;
+  }
+  return out;
+}
+
+// Parser RESP bertahap: parse SATU nilai dari buf mulai di pos.
+// Mengembalikan { value, next } atau null bila data belum lengkap.
+// Error balasan server dikembalikan sebagai Error bertanda respError
+// (bukan dilempar) supaya pemanggil bisa memeriksa seluruh batch.
+function parseRespValue(buf, pos) {
+  if (pos >= buf.length) return null;
+  const type = String.fromCharCode(buf[pos]);
+  const lineEnd = buf.indexOf("\r\n", pos);
+  if (type === "+" || type === "-" || type === ":") {
+    if (lineEnd === -1) return null;
+    const line = buf.toString("utf8", pos + 1, lineEnd);
+    if (type === "+") return { value: line, next: lineEnd + 2 };
+    if (type === ":") {
+      const n = Number(line);
+      return { value: Number.isFinite(n) ? n : 0, next: lineEnd + 2 };
+    }
+    const err = new Error(line);
+    err.respError = true;
+    return { value: err, next: lineEnd + 2 };
+  }
+  if (type === "$") {
+    if (lineEnd === -1) return null;
+    const len = Number(buf.toString("utf8", pos + 1, lineEnd));
+    if (len === -1) return { value: null, next: lineEnd + 2 };
+    if (!Number.isInteger(len) || len < -1) throw new Error("stats store protocol error");
+    const start = lineEnd + 2;
+    if (buf.length < start + len + 2) return null;
+    return { value: buf.toString("utf8", start, start + len), next: start + len + 2 };
+  }
+  if (type === "*" || type === "%") {
+    if (lineEnd === -1) return null;
+    const n = Number(buf.toString("utf8", pos + 1, lineEnd));
+    if (n === -1) return { value: null, next: lineEnd + 2 };
+    if (!Number.isInteger(n) || n < -1) throw new Error("stats store protocol error");
+    // Map (%) berisi 2n nilai berurutan kunci,nilai,... — diratakan jadi
+    // array datar, persis bentuk balasan HGETALL di RESP2.
+    const count = type === "%" ? n * 2 : n;
+    const items = [];
+    let cur = lineEnd + 2;
+    for (let i = 0; i < count; i++) {
+      const r = parseRespValue(buf, cur);
+      if (!r) return null;
+      items.push(r.value);
+      cur = r.next;
+    }
+    return { value: items, next: cur };
+  }
+  if (type === "_") { // RESP3 null
+    if (lineEnd === -1) return null;
+    return { value: null, next: lineEnd + 2 };
+  }
+  if (type === "#") { // RESP3 boolean
+    if (lineEnd === -1) return null;
+    return { value: buf.toString("utf8", pos + 1, lineEnd) === "t", next: lineEnd + 2 };
+  }
+  if (type === ",") { // RESP3 double
+    if (lineEnd === -1) return null;
+    const n = Number(buf.toString("utf8", pos + 1, lineEnd));
+    return { value: Number.isFinite(n) ? n : 0, next: lineEnd + 2 };
+  }
+  throw new Error("stats store protocol error");
+}
+
+function respPipeline(cfg, commands, timeoutMs) {
+  const target = parseRedisUrl(cfg.redisUrl);
+  return new Promise((resolve, reject) => {
+    const prelude = [];
+    if (target.password) {
+      prelude.push(target.username ? ["AUTH", target.username, target.password] : ["AUTH", target.password]);
+    }
+    if (target.db) prelude.push(["SELECT", String(target.db)]);
+    const batch = [...prelude, ...commands];
+    const expected = batch.length;
+    const replies = [];
+    let buffer = Buffer.alloc(0);
+    let socket = null;
+    let settled = false;
+
+    const finish = (fn, value) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (socket) { try { socket.destroy(); } catch { /* abaikan */ } }
+      fn(value);
+    };
+    const timer = setTimeout(
+      () => finish(reject, new Error("stats store timeout")),
+      Math.max(100, timeoutMs)
+    );
+
+    try {
+      socket = target.tls
+        ? tlsConnect({ host: target.host, port: target.port, servername: target.host })
+        : netConnect({ host: target.host, port: target.port });
+    } catch (e) {
+      finish(reject, new Error(`stats store unreachable: ${e.message || "network"}`));
+      return;
+    }
+    socket.once("error", (e) =>
+      finish(reject, new Error(`stats store unreachable: ${e.message || "network"}`)));
+    socket.once("close", () => {
+      if (!settled) finish(reject, new Error("stats store closed early"));
+    });
+    const onReady = () => {
+      try { socket.write(batch.map(encodeRespCommand).join("")); }
+      catch (e) { finish(reject, new Error(`stats store unreachable: ${e.message || "network"}`)); }
+    };
+    if (target.tls) socket.once("secureConnect", onReady);
+    else socket.once("connect", onReady);
+    socket.on("data", (chunk) => {
+      if (settled) return;
+      buffer = Buffer.concat([buffer, chunk]);
+      try {
+        let offset = 0;
+        while (replies.length < expected) {
+          const r = parseRespValue(buffer, offset);
+          if (!r) break;
+          replies.push(r.value);
+          offset = r.next;
+          // Kegagalan AUTH/SELECT = gagal total, jangan tunggu sisanya.
+          if (replies.length <= prelude.length && r.value instanceof Error) {
+            return finish(reject, new Error(`stats store command error: ${r.value.message}`));
+          }
+        }
+        buffer = buffer.subarray(offset);
+        if (replies.length >= expected) {
+          const results = replies.slice(prelude.length);
+          const bad = results.find((v) => v instanceof Error);
+          if (bad) return finish(reject, new Error(`stats store command error: ${bad.message}`));
+          finish(resolve, results);
+        }
+      } catch (e) {
+        finish(reject, e instanceof Error ? e : new Error("stats store protocol error"));
+      }
+    });
+  });
+}
+
+// Satu pintu untuk kedua transport: bentuk balasan disamakan dengan
+// balasan REST (angka untuk INCR/PFCOUNT, string untuk GET, array datar
+// untuk HGETALL) supaya logika di atasnya tidak berubah sama sekali.
+async function redisPipeline(commands, timeoutMs = 2500) {
+  const cfg = statsConfig();
+  if (!cfg) throw new Error("stats store not configured");
+  if (cfg.mode === "resp") return respPipeline(cfg, commands, timeoutMs);
+  return restPipeline(cfg, commands, timeoutMs);
 }
 
 const cleanName = (s, fallback) => {

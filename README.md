@@ -153,8 +153,8 @@ Buka http://localhost:5178 — server lokal ini meniru routing Vercel
 (statis + `/api/*`). Tanpa key, endpoint membalas error bersih
 "API key belum diatur di server" — itu normal untuk pengujian.
 
-Uji otomatis fitur statistik (mock store lokal, tanpa jaringan):
-`npm test`.
+Uji otomatis fitur statistik (mock store lokal — REST dan RESP —
+tanpa jaringan): `npm test`.
 
 ## 8. Statistik generate (opsional, sekali pasang)
 
@@ -164,8 +164,8 @@ orang berbeda yang generate hari ini, model yang dipakai hari ini
 beserta jumlahnya, plus total sepanjang masa dan model terlaris.
 
 Cara kerjanya: setiap generate yang **berhasil dimulai** dicatat server
-ke database kecil **milik situs ini sendiri** (Upstash Redis / Vercel
-KV). Karena simpanannya terpisah total dari layanan generate:
+ke database kecil **milik situs ini sendiri** (Upstash Redis). Karena
+simpanannya terpisah total dari layanan generate:
 
 - **Ganti `FLORA_API_KEY`, kredit habis, atau top up — statistik TIDAK
   ikut reset.** Hitungan lanjut terus dari penggunaan sebelumnya.
@@ -176,9 +176,24 @@ KV). Karena simpanannya terpisah total dari layanan generate:
 - Belum dipasang pun situs tetap jalan normal — tab Statistik hanya
   menampilkan "Statistik belum tersedia".
 
-Pasangnya sekali saja, pilih salah satu jalur:
+Pasangnya sekali saja, pilih salah satu jalur. Server memilih
+transport otomatis berdasarkan env yang tersedia (urutan: REST dulu,
+lalu `REDIS_URL`) — tidak ada yang perlu diatur di kode.
 
-**Jalur A — lewat Vercel (paling gampang):**
+**Jalur A — Vercel Marketplace (jalur yang terpasang di project ini):**
+
+1. Dashboard Vercel → project ini → tab **Storage** → **Create
+   Database** → pilih **Upstash** (lewat Marketplace) → buat database
+   Redis-nya (nama bebas, misal `rangersagasix-stats`, region
+   Singapore).
+2. **Connect** database itu ke project ini. Integrasi Marketplace
+   hanya menyuntikkan **satu env**: `REDIS_URL` (string koneksi
+   `rediss://...`) — memang cuma itu, dan memang cukup: server
+   membaca `REDIS_URL` lalu berbicara protokol Redis (RESP) langsung
+   ke database lewat TLS. **Tidak ada env yang perlu diisi manual.**
+3. **Redeploy** (Deployments → ⋯ → Redeploy) supaya env terbaca.
+
+**Jalur B — Vercel KV:**
 
 1. Dashboard Vercel → project ini → tab **Storage** → **Create
    Database** → pilih **KV** (Upstash) → buat store-nya.
@@ -186,7 +201,7 @@ Pasangnya sekali saja, pilih salah satu jalur:
    env `KV_REST_API_URL` dan `KV_REST_API_TOKEN` ke project.
 3. **Redeploy** (Deployments → ⋯ → Redeploy) supaya env terbaca.
 
-**Jalur B — Upstash manual:**
+**Jalur C — Upstash manual (REST):**
 
 1. Buat database Redis gratis di [upstash.com](https://upstash.com)
    (region bebas, misalnya Singapore).
