@@ -23,7 +23,7 @@ try {
 
 const routes = new Map();
 async function loadRoutes() {
-  const names = ["config", "login", "logout", "generate", "upload", "upload-init", "upload-complete", "download"];
+  const names = ["config", "login", "logout", "generate", "upload", "upload-init", "upload-complete", "download", "stats"];
   for (const n of names) {
     const mod = await import(new URL(`../api/${n}.js`, import.meta.url));
     routes.set(`/api/${n}`, mod.default);

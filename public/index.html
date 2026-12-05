@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
-    <title>RangerSagasix</title>
+    <title>RangerSagasix Liquid Glass</title>
     <link rel="preconnect" href="https://api.fontshare.com" />
     <link
       href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=satoshi@400,500,700&display=swap"
@@ -812,6 +812,22 @@
       .gal-sub.first { margin-top: 0; }
       .gal-card figure video { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: #0a2238; }
 
+      /* ---------- halaman statistik ---------- */
+      .stats-tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.2rem; }
+      .stats-tiles.three { grid-template-columns: repeat(3, 1fr); }
+      @media (max-width: 760px) { .stats-tiles, .stats-tiles.three { grid-template-columns: 1fr 1fr; } }
+      .stats-tile { padding: 1.15rem 1.25rem; border-radius: 26px; }
+      .stats-tile .num { font-family: "Clash Display", sans-serif; font-weight: 700; font-size: 2.3rem; line-height: 1.05; }
+      .stats-tile .lbl { margin-top: .3rem; font-size: .92rem; font-weight: 600; color: var(--ink-soft); }
+      .stats-card { padding: 1.35rem 1.5rem 1.5rem; border-radius: 28px; margin-bottom: 1.2rem; }
+      @media (max-width: 620px) { .stats-card { padding: 1.1rem 1rem 1.25rem; } }
+      .stats-card h3 { font-family: "Clash Display", sans-serif; font-weight: 600; font-size: 1.25rem; margin-bottom: .9rem; }
+      .stats-models { display: flex; flex-wrap: wrap; gap: .55rem; }
+      .stats-note { color: var(--ink-soft); font-size: .98rem; line-height: 1.55; }
+      .stats-empty { padding: 2.2rem 1.5rem; border-radius: 28px; text-align: center; }
+      .stats-empty .t { font-family: "Clash Display", sans-serif; font-weight: 600; font-size: 1.3rem; margin-bottom: .5rem; }
+      .stats-empty p { color: var(--ink-soft); line-height: 1.55; max-width: 34rem; margin: 0 auto; }
+
       /* ---------- mode terang: perbaikan keterbacaan ----------
          Di mode gelap teks putih di atas foto langit yang digelapkan memang
          terbaca; di mode terang foto langitnya cerah, jadi semua teks yang
@@ -875,6 +891,7 @@
           <a href="#pgimage" data-tab="pgimage"><span class="tab-word">Playground </span>Image</a>
           <a href="#pgvideo" data-tab="pgvideo"><span class="tab-word">Playground </span>Video</a>
           <a href="#pgmotion" data-tab="pgmotion"><span class="tab-word">Playground </span>Motion</a>
+          <a href="#statistik" data-tab="statistik">Statistik</a>
         </div>
         <button class="icon-btn" id="themeBtn" type="button" aria-label="Ganti tema terang / gelap">
           <svg id="themeIconSun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/></svg>
@@ -887,6 +904,7 @@
         <button type="button" data-tab="pgimage"><span class="tab-word">Playground </span>Image</button>
         <button type="button" data-tab="pgvideo"><span class="tab-word">Playground </span>Video</button>
         <button type="button" data-tab="pgmotion"><span class="tab-word">Playground </span>Motion</button>
+        <button type="button" data-tab="statistik">Statistik</button>
       </div>
     </div>
 
@@ -1348,6 +1366,53 @@
         </div>
       </section>
 
+      <!-- ================= STATISTIK ================= -->
+      <section id="statistik" data-page="statistik">
+        <div class="wrap">
+          <div class="sec-head">
+            <h2>Statistik <span class="gold-text">generate</span></h2>
+            <p>Rekap semua generate yang pernah lahir dari situs ini — dihitung dari database milik situs sendiri, jadi angkanya lanjut terus dan tidak pernah ikut reset walau API key layanan generate diganti.</p>
+          </div>
+
+          <div class="glass stats-empty" id="statsLoading">
+            <div class="t">Memuat statistik…</div>
+            <p>Sedang mengambil angka terbaru.</p>
+          </div>
+
+          <div class="glass stats-empty" id="statsUnavailable" hidden>
+            <div class="t">Statistik belum tersedia</div>
+            <p>Rekap generate belum bisa ditampilkan saat ini. Coba buka lagi halaman ini sebentar lagi — Studionya sendiri tetap bisa dipakai generate seperti biasa.</p>
+          </div>
+
+          <div id="statsContent" hidden>
+            <h3 class="gal-sub first">Hari Ini <span id="statsTodayDate" style="font-size:1rem;color:var(--ink-soft)"></span></h3>
+            <div class="stats-tiles">
+              <div class="glass stats-tile"><div class="num" id="stTodayImage">0</div><div class="lbl">🎨 Gambar hari ini</div></div>
+              <div class="glass stats-tile"><div class="num" id="stTodayVideo">0</div><div class="lbl">🎬 Video hari ini</div></div>
+              <div class="glass stats-tile"><div class="num" id="stTodayMotion">0</div><div class="lbl">🕺 Motion hari ini</div></div>
+              <div class="glass stats-tile"><div class="num" id="stTodayUnique">0</div><div class="lbl">👥 Perkiraan orang hari ini</div></div>
+            </div>
+            <div class="glass stats-card">
+              <h3>Model dipakai hari ini</h3>
+              <div class="stats-models" id="stTodayModels"></div>
+              <p class="stats-note" id="stTodayModelsEmpty" hidden>Belum ada generate hari ini — jadilah yang pertama membuatnya.</p>
+            </div>
+
+            <h3 class="gal-sub">Sepanjang Masa</h3>
+            <div class="stats-tiles three">
+              <div class="glass stats-tile"><div class="num" id="stTotalImage">0</div><div class="lbl">🎨 Total gambar</div></div>
+              <div class="glass stats-tile"><div class="num" id="stTotalVideo">0</div><div class="lbl">🎬 Total video</div></div>
+              <div class="glass stats-tile"><div class="num" id="stTotalMotion">0</div><div class="lbl">🕺 Total motion</div></div>
+            </div>
+            <div class="glass stats-card">
+              <h3>Model terlaris sepanjang masa</h3>
+              <div class="stats-models" id="stTotalModels"></div>
+              <p class="stats-note" id="stTotalModelsEmpty" hidden>Belum ada generate yang tercatat.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
     </main>
 
     <footer>
@@ -1430,7 +1495,7 @@
           }
         }
         /* ---------- tabs halaman ---------- */
-        var pageNames = ["beranda", "pgimage", "pgvideo", "pgmotion", "galeri"];
+        var pageNames = ["beranda", "pgimage", "pgvideo", "pgmotion", "galeri", "statistik"];
         function showPage(name, updateHash) {
           if (pageNames.indexOf(name) === -1) name = "beranda";
           root.classList.add("tabs-on");
@@ -1463,6 +1528,87 @@
         }
         var startHash = (location.hash || "").replace("#", "");
         showPage(startHash === "generate" || startHash === "playground" ? "pgimage" : startHash, false);
+
+        /* ---------- statistik generate ----------
+           Angka diambil dari /api/stats (database milik situs sendiri).
+           Store belum dipasang / gagal diambil -> halaman Statistik
+           menampilkan keadaan netral "belum tersedia", bukan error.
+           Setiap tab Statistik dibuka, angka dimuat ulang. */
+        function statsSetState(which) {
+          var l = document.getElementById("statsLoading");
+          var u = document.getElementById("statsUnavailable");
+          var c = document.getElementById("statsContent");
+          if (l) l.hidden = which !== "loading";
+          if (u) u.hidden = which !== "unavailable";
+          if (c) c.hidden = which !== "content";
+        }
+        function statsModelChips(el, emptyEl, models) {
+          if (!el) return;
+          el.innerHTML = "";
+          (models || []).forEach(function (m) {
+            var chip = document.createElement("span");
+            chip.className = "meta-chip glass";
+            var b = document.createElement("b");
+            b.textContent = m.name;
+            chip.appendChild(b);
+            chip.appendChild(document.createTextNode(" · " + Number(m.count || 0).toLocaleString("id-ID") + "×"));
+            el.appendChild(chip);
+          });
+          if (emptyEl) emptyEl.hidden = Boolean(models && models.length);
+        }
+        function statsNum(id, v) {
+          var el = document.getElementById(id);
+          if (el) el.textContent = Number(v || 0).toLocaleString("id-ID");
+        }
+        async function loadStats() {
+          if (!document.getElementById("statsContent")) return;
+          statsSetState("loading");
+          try {
+            var res = await fetch("/api/stats", { headers: { "Accept": "application/json" } });
+            var d = await res.json();
+            if (!res.ok || !d || !d.configured || !d.today || !d.total) { statsSetState("unavailable"); return; }
+            statsNum("stTodayImage", d.today.image);
+            statsNum("stTodayVideo", d.today.video);
+            statsNum("stTodayMotion", d.today.motion);
+            statsNum("stTodayUnique", d.today.unique);
+            statsNum("stTotalImage", d.total.image);
+            statsNum("stTotalVideo", d.total.video);
+            statsNum("stTotalMotion", d.total.motion);
+            var dateEl = document.getElementById("statsTodayDate");
+            if (dateEl && d.today.date) {
+              var parts = String(d.today.date).split("-");
+              if (parts.length === 3) dateEl.textContent = "— " + parts[2] + "/" + parts[1] + "/" + parts[0] + " (WIB)";
+            }
+            statsModelChips(document.getElementById("stTodayModels"), document.getElementById("stTodayModelsEmpty"), d.today.models);
+            statsModelChips(document.getElementById("stTotalModels"), document.getElementById("stTotalModelsEmpty"), d.total.models);
+            statsSetState("content");
+          } catch (e) {
+            statsSetState("unavailable");
+          }
+        }
+        var showPageWithStats = showPage;
+        showPage = function (name, updateHash) {
+          showPageWithStats(name, updateHash);
+          if (name === "statistik") loadStats();
+        };
+        if (startHash === "statistik") loadStats();
+
+        /* ---------- id pengunjung anonim (untuk perkiraan "orang") ----------
+           Cookie acak buatan browser sendiri, awet 1 tahun, tanpa data
+           pribadi. Dikirim ikut generate supaya server bisa memperkirakan
+           berapa orang berbeda yang generate hari ini (HyperLogLog). */
+        function getVisitorId() {
+          try {
+            var m = document.cookie.match(/(?:^|;\s*)rs_vid=([A-Za-z0-9-]{8,64})/);
+            if (m) return m[1];
+            var vid = "";
+            if (window.crypto && crypto.randomUUID) vid = crypto.randomUUID();
+            else vid = "v" + Date.now().toString(36) + Math.random().toString(36).slice(2, 12) + Math.random().toString(36).slice(2, 12);
+            document.cookie = "rs_vid=" + vid + "; Path=/; Max-Age=31536000; SameSite=Lax";
+            return vid;
+          } catch (e) { return ""; }
+        }
+        getVisitorId();
 
         /* ---------- katalog model Studio (DATA ASLI dari katalog provider) ----------
            Dibangun langsung dari daftar model resmi yang bisa diakses
@@ -1663,7 +1809,7 @@
             var prompt = req.prompt || (ctx.variant.mode === "upscale"
               ? "Tingkatkan kualitas dan perbesar media sumber."
               : (ctx.variant.id.indexOf("tool-") === 0 ? "Proses media sesuai alat yang dipilih." : ""));
-            var gen = await api("/api/generate", { method: "POST", body: JSON.stringify({ type: cfg.kind, prompt: prompt, model: req.model_id, params: params }) });
+            var gen = await api("/api/generate", { method: "POST", body: JSON.stringify({ type: cfg.kind, kind: cfg.noun === "motion" ? "motion" : cfg.kind, prompt: prompt, model: req.model_id, model_name: state.model.name, vid: getVisitorId(), params: params }) });
             // 4) Pantau sampai selesai.
             var done = await pollRun(gen.run_id, msgEl);
             var outs = (done.outputs || []).filter(function (o) { return o && o.url; });

@@ -20,6 +20,8 @@ api/               Fungsi serverless Vercel:
   login.js           POST /api/login           tukar password -> cookie sesi
   logout.js          POST /api/logout          hapus sesi
   generate.js        POST /api/generate        mulai generate -> { run_id }
+  stats.js           GET  /api/stats           rekap statistik generate (publik)
+  _stats.js          Pustaka statistik (store Upstash/KV milik situs sendiri)
   runs/[id].js       GET  /api/runs/<id>       pantau status & ambil hasil
   upload-init.js     POST /api/upload-init     pesan slot unggah langsung ke storage
   upload-complete.js POST /api/upload-complete selesaikan unggahan
@@ -90,6 +92,8 @@ Di halaman project: **Settings → Environment Variables**, tambahkan
 | `FLORA_WORKSPACE_ID` | Workspace ID (`ws_...`) — boleh kosong | Opsional |
 | `SITE_PASSWORD` | Password kunci situs (bebas kamu tentukan) | Sangat disarankan |
 | `FLORA_PROJECT_ID` | Project ID (`prj_...`) — boleh kosong | Opsional |
+| `KV_REST_API_URL` + `KV_REST_API_TOKEN` | Store statistik — terisi **otomatis** kalau KV disambungkan lewat dashboard Vercel (lihat bagian 8) | Opsional |
+| `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` | Alternatif manual dari dashboard Upstash, kalau tidak memakai jalur Vercel | Opsional |
 
 `SITE_PASSWORD` itu penting: tanpa password, **siapa pun** yang tahu
 alamat situsmu bisa generate memakai kredit akunmu. Username login
@@ -148,6 +152,51 @@ npm run dev            # = node scripts/local-server.mjs
 Buka http://localhost:5178 — server lokal ini meniru routing Vercel
 (statis + `/api/*`). Tanpa key, endpoint membalas error bersih
 "API key belum diatur di server" — itu normal untuk pengujian.
+
+Uji otomatis fitur statistik (mock store lokal, tanpa jaringan):
+`npm test`.
+
+## 8. Statistik generate (opsional, sekali pasang)
+
+Tab **Statistik** menampilkan rincian semua generate dari situs ini:
+jumlah hari ini per jenis (gambar/video/motion), perkiraan berapa
+orang berbeda yang generate hari ini, model yang dipakai hari ini
+beserta jumlahnya, plus total sepanjang masa dan model terlaris.
+
+Cara kerjanya: setiap generate yang **berhasil dimulai** dicatat server
+ke database kecil **milik situs ini sendiri** (Upstash Redis / Vercel
+KV). Karena simpanannya terpisah total dari layanan generate:
+
+- **Ganti `FLORA_API_KEY`, kredit habis, atau top up — statistik TIDAK
+  ikut reset.** Hitungan lanjut terus dari penggunaan sebelumnya.
+- Yang dicatat per generate: tanggal (hari WIB), jenis, nama model +
+  model_id, dan id pengunjung anonim (cookie acak buatan browser,
+  tanpa data pribadi) untuk perkiraan "orang" (HyperLogLog — angkanya
+  perkiraan, bukan persis).
+- Belum dipasang pun situs tetap jalan normal — tab Statistik hanya
+  menampilkan "Statistik belum tersedia".
+
+Pasangnya sekali saja, pilih salah satu jalur:
+
+**Jalur A — lewat Vercel (paling gampang):**
+
+1. Dashboard Vercel → project ini → tab **Storage** → **Create
+   Database** → pilih **KV** (Upstash) → buat store-nya.
+2. **Connect** store itu ke project ini. Vercel otomatis menambahkan
+   env `KV_REST_API_URL` dan `KV_REST_API_TOKEN` ke project.
+3. **Redeploy** (Deployments → ⋯ → Redeploy) supaya env terbaca.
+
+**Jalur B — Upstash manual:**
+
+1. Buat database Redis gratis di [upstash.com](https://upstash.com)
+   (region bebas, misalnya Singapore).
+2. Di detail database, salin **REST URL** dan **REST TOKEN**-nya.
+3. Tambahkan env di Vercel: `UPSTASH_REDIS_REST_URL` dan
+   `UPSTASH_REDIS_REST_TOKEN` (Production), lalu **Redeploy**.
+
+Setelah itu buka tab Statistik — angka mulai terisi sejak generate
+pertama setelah store tersambung (generate sebelum itu tidak bisa
+ditarik mundur).
 
 ## Catatan keamanan
 

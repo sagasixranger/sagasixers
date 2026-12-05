@@ -1,1 +1,1 @@
-{"$schema":"https://openapi.vercel.sh/vercel.json","functions":{"api/generate.js":{"maxDuration":60},"api/runs/[id].js":{"maxDuration":30},"api/upload-complete.js":{"maxDuration":30},"api/upload-init.js":{"maxDuration":30},"api/upload.js":{"maxDuration":60}}}
+{"$schema":"https://openapi.vercel.sh/vercel.json","functions":{"api/generate.js":{"maxDuration":60},"api/runs/[id].js":{"maxDuration":30},"api/stats.js":{"maxDuration":30},"api/upload-complete.js":{"maxDuration":30},"api/upload-init.js":{"maxDuration":30},"api/upload.js":{"maxDuration":60}}}
