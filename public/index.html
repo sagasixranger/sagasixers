@@ -1,0 +1,2461 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>RangerSagasix Liquid Glass</title>
+    <link rel="preconnect" href="https://api.fontshare.com" />
+    <link
+      href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=satoshi@400,500,700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      a { -webkit-tap-highlight-color: transparent; }
+    </style>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #6fb6f2;
+        --bg-deep: #3f96e6;
+        --ink: #123a63;
+        --ink-soft: rgba(18,52,92,.78);
+        --ink-dark: #14365e;
+        --gold: #ffffff;
+        --gold-bright: #e6f3ff;
+        --gold-deep: #dbeeff;
+        --gold-grad: linear-gradient(120deg, #ffffff 0%, #e8f4ff 55%, #cfe8ff 100%);
+        --accent: #2f7fd1;
+        --glass-fill: linear-gradient(135deg, rgba(255,255,255,.58), rgba(255,255,255,.40) 55%, rgba(255,255,255,.50));
+        --glass-stroke: rgba(255,255,255,.65);
+        --glass-shadow: 0 24px 48px -18px rgba(22, 38, 58, .34), 0 4px 14px -6px rgba(22, 38, 58, .20);
+        --glass-inset: inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(22,38,58,.08), inset 1px 0 0 rgba(255,255,255,.45), inset -1px 0 0 rgba(255,255,255,.18);
+        --card-solid: rgba(255,255,255,.45);
+        --code-bg: #0d2f52;
+        --code-ink: #d9efff;
+        --blob-a: rgba(255, 255, 255, .95);
+        --blob-b: rgba(255, 255, 255, .85);
+        --blob-c: rgba(255, 255, 255, .7);
+        --radius: 26px;
+      }
+      [data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #123a63;
+        --bg-deep: #081e36;
+        --ink: #f2f8ff;
+        --ink-soft: rgba(220,238,255,.82);
+        --ink-dark: #0e2c4d;
+        --gold: #ffffff;
+        --glass-fill: linear-gradient(135deg, rgba(255,255,255,.11), rgba(255,255,255,.03) 55%, rgba(255,255,255,.08));
+        --glass-stroke: rgba(255,255,255,.38);
+        --glass-shadow: 0 24px 48px -18px rgba(0,0,0,.65), 0 4px 14px -6px rgba(0,0,0,.45);
+        --glass-inset: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 0 rgba(0,0,0,.3), inset 1px 0 0 rgba(255,255,255,.18);
+        --card-solid: rgba(18,28,42,.32);
+        --code-bg: #050f1e;
+        --blob-a: rgba(140,190,245, .35);
+        --blob-b: rgba(90,140,210, .4);
+        --blob-c: rgba(180,220,255, .18);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          color-scheme: dark;
+          --bg: #123a63; --bg-deep: #081e36;
+          --ink: #f2f8ff; --ink-soft: rgba(220,238,255,.82); --gold: #ffffff;
+          --glass-fill: linear-gradient(135deg, rgba(255,255,255,.11), rgba(255,255,255,.03) 55%, rgba(255,255,255,.08));
+          --glass-stroke: rgba(255,255,255,.38);
+          --glass-shadow: 0 24px 48px -18px rgba(0,0,0,.65), 0 4px 14px -6px rgba(0,0,0,.45);
+          --glass-inset: inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 0 rgba(0,0,0,.3), inset 1px 0 0 rgba(255,255,255,.18);
+          --card-solid: rgba(18,28,42,.32);
+          --code-bg: #050f1e;
+          --blob-a: rgba(140,190,245,.35); --blob-b: rgba(90,140,210,.4); --blob-c: rgba(180,220,255,.18);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+      }
+      body {
+        margin: 0;
+        font-family: "Satoshi", system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        line-height: 1.55;
+        overflow-x: hidden;
+        transition: background .4s ease, color .4s ease;
+      }
+      h1, h2, h3, .display {
+        font-family: "Clash Display", "Satoshi", system-ui, sans-serif;
+        line-height: 1.05;
+        letter-spacing: -.01em;
+        margin: 0;
+      }
+      p { margin: 0; }
+      img { max-width: 100%; display: block; }
+      :focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; border-radius: 6px; }
+
+      /* ---------- ambient background : foto langit & awan asli dari user ---------- */
+      .ambient {
+        position: fixed; inset: 0; z-index: -2; overflow: hidden;
+        background: var(--bg-deep) url("assets/sky-clouds.jpg") center / cover no-repeat;
+      }
+      /* mode gelap: foto yang sama digelapkan, bukan diganti */
+      .ambient::after {
+        content: ""; position: absolute; inset: 0; background: rgba(6, 26, 48, 0);
+        transition: background .4s ease; pointer-events: none;
+      }
+      [data-theme="dark"] .ambient::after { background: rgba(6, 26, 48, .62); }
+      /* mode terang: selubung susu tipis di atas foto langit — meredam silau
+         awan putih biar teks biru gelap di atasnya gampang dibaca */
+      [data-theme="light"] .ambient::after { background: linear-gradient(180deg, rgba(238,247,255,.40), rgba(213,233,255,.32)); }
+      @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ambient::after { background: rgba(6, 26, 48, .62); } }
+      /* ---------- lapisan air: gelembung metaball yang bergerak sendiri ala Rill,
+         hidup di antara foto langit dan panel kaca — jadi gelembungnya terlihat
+         menembus & terdistorsi di dalam kaca lewat backdrop-filter ---------- */
+      .water {
+        position: fixed; inset: 0; z-index: -1; pointer-events: none;
+        display: block; width: 100%; height: 100%;
+        transform: scale(1.05);
+        will-change: transform;
+      }
+      .play-water {
+        position: absolute; inset: 0; width: 100%; height: 100%;
+        display: block; pointer-events: none;
+      }
+      .play-card { position: relative; z-index: 1; }
+      .grain {
+        position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .5; mix-blend-mode: overlay;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+      }
+
+      /* ---------- glass primitives ---------- */
+      .glass {
+        position: relative;
+        background: var(--glass-fill);
+        -webkit-backdrop-filter: blur(32px) saturate(115%);
+        backdrop-filter: blur(32px) saturate(115%);
+        border: 0;
+        box-shadow: var(--glass-shadow);
+        border-radius: var(--radius);
+      }
+      .glass::before { content: none; }
+      [data-theme="dark"] .glass::before { opacity: .18; }
+      @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .glass::before { opacity: .18; } }
+
+      .gold-text {
+        color: #ffffff;
+        text-shadow: 0 2px 18px rgba(255,255,255,.45), 0 1px 0 rgba(255,255,255,.3);
+      }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+        font: inherit; font-weight: 700; font-size: .98rem;
+        padding: .72rem 1.5rem; min-height: 48px;
+        border-radius: 999px; border: 1px solid transparent;
+        cursor: pointer; text-decoration: none; color: var(--ink);
+        transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+      }
+      .btn:active { transform: scale(.97); }
+      .btn-gold {
+        position: relative; overflow: hidden;
+        background: #ffffff; color: #14365e;
+        box-shadow: 0 14px 28px -10px rgba(10,60,120,.45), inset 0 1px 0 rgba(255,255,255,1), inset 0 -1px 0 rgba(20,80,150,.12);
+        transition: transform .2s ease, box-shadow .25s ease, background .25s ease;
+      }
+      /* Tombol putih dapat hover ala Rill yang sama kuatnya dengan tombol kaca:
+         sapuan kilau menyapu permukaan + tepi refraksi warna-warni saat hover. */
+      .btn-gold::before {
+        content: ""; position: absolute; inset: 0; pointer-events: none;
+        background: linear-gradient(115deg, transparent 25%, rgba(150,205,255,.5) 45%, rgba(255,170,220,.4) 55%, transparent 75%);
+        transform: translateX(-130%); transition: transform .55s ease;
+      }
+      .btn-gold::after {
+        content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 2px;
+        background: conic-gradient(from 210deg, #ff8ac2, #b79cff, #7cc4ff, #8ef0c8, #ffe08a, #ff8ac2);
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor; mask-composite: exclude;
+        opacity: 0; transition: opacity .25s ease; pointer-events: none;
+      }
+      .btn-gold:hover {
+        transform: translateY(-3px) scale(1.02);
+        background: linear-gradient(120deg, #ffffff 0%, #e9f6ff 45%, #fdf0ff 100%);
+        box-shadow: 0 26px 46px -12px rgba(10,60,120,.6), 0 10px 26px -6px rgba(255,255,255,.6), 0 0 0 6px rgba(255,255,255,.18), inset 0 1px 0 rgba(255,255,255,1), inset 0 -1px 0 rgba(20,80,150,.08);
+      }
+      .btn-gold:hover::before { transform: translateX(130%); }
+      .btn-gold:hover::after { opacity: 1; }
+      .btn-glass {
+        position: relative;
+        background: var(--glass-fill); color: #fff;
+        -webkit-backdrop-filter: blur(26px) saturate(115%); backdrop-filter: blur(26px) saturate(115%);
+        border-color: transparent;
+        box-shadow: 0 10px 22px -12px rgba(10,60,120,.4);
+        transition: transform .18s ease, box-shadow .25s ease, background .25s ease;
+      }
+      /* Hover ala Rill: tepi refraksi warna-warni tipis yang hanya muncul saat hover —
+         saat diam tombol tetap tanpa garis tepi sama sekali. */
+      .btn-glass::after {
+        content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px;
+        background: conic-gradient(from 210deg, #ff8ac2, #b79cff, #7cc4ff, #8ef0c8, #ffe08a, #ff8ac2);
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor; mask-composite: exclude;
+        opacity: 0; transition: opacity .25s ease; pointer-events: none;
+      }
+      .btn-glass:hover {
+        transform: translateY(-2px);
+        background: linear-gradient(135deg, rgba(255,255,255,.34), rgba(255,255,255,.14) 55%, rgba(255,255,255,.24));
+        box-shadow: 0 16px 32px -12px rgba(10,60,120,.5), 0 4px 14px -4px rgba(255,255,255,.35);
+      }
+      .btn-glass:hover::after { opacity: .95; }
+
+      /* Hover ala Rill untuk SEMUA elemen interaktif lain: tombol dock, tombol ikon,
+         kartu palet — tepi refraksi warna-warni yang sama, hanya muncul saat hover. */
+      .dock button, .icon-btn, .swatch { position: relative; }
+      .dock button::after, .icon-btn::after, .swatch::after {
+        content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px;
+        background: conic-gradient(from 210deg, #ff8ac2, #b79cff, #7cc4ff, #8ef0c8, #ffe08a, #ff8ac2);
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor; mask-composite: exclude;
+        opacity: 0; transition: opacity .25s ease; pointer-events: none;
+      }
+      .dock button:hover::after, .icon-btn:hover::after, .swatch:hover::after { opacity: .95; }
+      /* Tab & elemen interaktif lain ikut pola hover Rill yang sama:
+         tab navigasi, tab segmentasi, dan tombol ghost — kaca makin terang
+         + tepi refraksi warna-warni yang hanya muncul saat hover. */
+      .nav-links a, .segmented button, .btn-ghost { position: relative; }
+      .nav-links a::after, .segmented button::after, .btn-ghost::after {
+        content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px;
+        background: conic-gradient(from 210deg, #ff8ac2, #b79cff, #7cc4ff, #8ef0c8, #ffe08a, #ff8ac2);
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor; mask-composite: exclude;
+        opacity: 0; transition: opacity .25s ease; pointer-events: none;
+      }
+      .nav-links a:hover::after, .segmented button:hover::after, .btn-ghost:hover::after { opacity: .95; }
+      .nav-links a { transition: color .15s ease, background .2s ease, box-shadow .25s ease; }
+      .nav-links a:hover {
+        background: linear-gradient(135deg, rgba(255,255,255,.30), rgba(255,255,255,.12) 55%, rgba(255,255,255,.22));
+        box-shadow: 0 10px 22px -10px rgba(10,60,120,.5);
+      }
+      .segmented button:hover {
+        background: rgba(255,255,255,.16);
+        transform: translateY(-1px);
+        box-shadow: 0 8px 18px -8px rgba(10,60,120,.5);
+      }
+      .btn-ghost { transition: transform .18s ease, box-shadow .25s ease, background .2s ease; }
+      .btn-ghost:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 28px -12px rgba(10,60,120,.5), 0 4px 14px -4px rgba(255,255,255,.3);
+      }
+      /* Slider Playground: hover bikin rel makin terang */
+      input[type="range"] { transition: filter .15s ease; }
+      input[type="range"]:hover { filter: brightness(1.25) drop-shadow(0 2px 8px rgba(255,255,255,.35)); }
+      .icon-btn { transition: background .15s ease, transform .18s ease; }
+      .icon-btn:hover { transform: translateY(-1px); }
+      .swatch { transition: transform .18s ease, box-shadow .25s ease, background .25s ease; }
+      .swatch:hover {
+        transform: translateY(-3px);
+        background: linear-gradient(135deg, rgba(255,255,255,.30), rgba(255,255,255,.12) 55%, rgba(255,255,255,.22));
+        box-shadow: 0 18px 34px -12px rgba(10,60,120,.5), 0 4px 14px -4px rgba(255,255,255,.35);
+      }
+      /* Saklar: hover bikin kaca makin terang + halo lembut (patokan Rill: kaca makin terang saat hover) */
+      .switch { transition: background .2s ease, box-shadow .25s ease; }
+      .switch:hover {
+        background: linear-gradient(135deg, rgba(255,255,255,.38), rgba(255,255,255,.16) 55%, rgba(255,255,255,.28));
+        box-shadow: 0 8px 20px -8px rgba(10,60,120,.5), 0 0 0 5px rgba(255,255,255,.16);
+      }
+      /* Tautan teks ala Rill: hover hanya mengubah warna teks, tanpa pil latar */
+      .brand { transition: opacity .15s ease; }
+      .brand:hover { opacity: .82; }
+      .tpl a.visit svg { transition: transform .18s ease; }
+      .tpl a.visit:hover svg { transform: translate(2px, -2px); }
+
+      .wrap { width: min(1180px, 100% - 2.5rem); margin-inline: auto; }
+
+      /* ---------- nav ---------- */
+      .nav-shell { position: fixed; top: 14px; left: 0; right: 0; z-index: 50; display: flex; justify-content: center; padding-inline: 1rem; }
+      nav.glass {
+        display: flex; align-items: center; gap: .35rem;
+        padding: .45rem .5rem .45rem 1rem; border-radius: 999px;
+        max-width: 100%;
+      }
+      .brand { display: flex; align-items: center; gap: .55rem; font-family: "Clash Display", sans-serif; font-weight: 600; font-size: 1.12rem; text-decoration: none; color: var(--ink); padding-right: .4rem; white-space: nowrap; }
+      .brand svg { flex: none; }
+      .nav-links { display: flex; align-items: center; gap: .5rem; }
+      .nav-links a {
+        color: var(--ink-soft); text-decoration: none; font-weight: 500; font-size: .95rem;
+        padding: .55rem .85rem; min-height: 40px; display: inline-flex; align-items: center; border-radius: 999px;
+        transition: color .15s ease, background .15s ease;
+      }
+      .nav-links a:hover { color: var(--ink); }
+      .icon-btn {
+        width: 44px; height: 44px; flex: none; border-radius: 50%;
+        display: inline-flex; align-items: center; justify-content: center;
+        background: transparent; border: 1px solid transparent; color: var(--ink); cursor: pointer;
+        transition: background .15s ease;
+      }
+      .icon-btn:hover { background: rgba(255,255,255,.22); }
+      .nav-cta { min-height: 44px; padding: .55rem 1.15rem; font-size: .92rem; }
+      @media (max-width: 760px) { .nav-links { display: none; } }
+      @media (max-width: 640px) {
+        nav.glass { padding: .4rem .45rem .4rem .75rem; gap: .2rem; }
+        .brand { font-size: 1rem; gap: .45rem; padding-right: .1rem; }
+        .brand svg { width: 22px; height: 26px; }
+        .icon-btn { width: 40px; height: 40px; }
+        .nav-cta { min-height: 40px; padding: .5rem .85rem; font-size: .85rem; }
+      }
+      @media (max-width: 400px) { .nav-cta { display: none; } }
+
+      /* ---------- hero ---------- */
+      .hero { padding: 9.5rem 0 3.2rem; display: grid; grid-template-columns: 1fr; gap: 3rem; align-items: center; }
+      .hero > div { max-width: none; }
+      @media (max-width: 920px) { .hero { grid-template-columns: 1fr; padding-top: 8rem; gap: 2.2rem; } }
+      .kicker {
+        display: inline-flex; align-items: center; gap: .5rem;
+        font-size: .82rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #ffffff;
+        padding: .45rem .9rem; border-radius: 999px; margin-bottom: 1.4rem;
+      }
+      .kicker .dot { width: 8px; height: 8px; border-radius: 50%; background: #ffffff; box-shadow: 0 0 0 4px rgba(255,255,255,.28); }
+      .hero h1 { font-size: clamp(.95rem, 4.6vw, 3.6rem); font-weight: 600; white-space: nowrap; }
+      .hero .lede { margin-top: 1.3rem; font-size: 1.14rem; color: var(--ink-soft); max-width: none; }
+      .hero-actions { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 2rem; }
+      .hero-meta { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 2.4rem; }
+      .meta-chip {
+        font-size: .85rem; font-weight: 600; color: #ffffff;
+        padding: .5rem .9rem; border-radius: 999px;
+        background: linear-gradient(135deg, rgba(30,48,70,.30), rgba(30,48,70,.18));
+        border-color: rgba(255,255,255,.6);
+        text-shadow: 0 1px 6px rgba(8,45,90,.45);
+      }
+      .meta-chip b { color: var(--ink); }
+
+      .stage { position: relative; perspective: 1200px; }
+      .stage-card { padding: .9rem; border-radius: 38px; transform-style: preserve-3d; will-change: transform; }
+      .stage-card img { border-radius: 28px; width: 100%; height: auto; }
+      .stage-caption {
+        display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+        padding: .9rem .6rem .35rem;
+      }
+      .stage-caption .t { font-family: "Clash Display", sans-serif; font-weight: 600; font-size: 1.05rem; }
+      .stage-caption .s { font-size: .86rem; color: var(--ink-soft); }
+      .price-tag { font-family: "Clash Display", sans-serif; font-weight: 700; font-size: 1.25rem; white-space: nowrap; }
+      .chip-float {
+        position: absolute; z-index: 3; display: flex; align-items: center; gap: .6rem;
+        padding: .65rem 1rem; border-radius: 18px; font-size: .88rem; font-weight: 600;
+        transform: translateZ(50px);
+      }
+      .chip-float small { display: block; font-weight: 500; color: var(--ink-soft); font-size: .76rem; }
+      .chip-tl { top: 1.4rem; left: -1.1rem; }
+      .chip-br { bottom: 5.6rem; right: -1.1rem; }
+      @media (max-width: 560px) { .chip-tl { left: .4rem; } .chip-br { right: .4rem; } }
+      .pulse { width: 10px; height: 10px; border-radius: 50%; background: #3fae5a; flex: none; box-shadow: 0 0 0 0 rgba(63,174,90,.5); animation: pulse 2.2s infinite; }
+      @keyframes pulse { 70% { box-shadow: 0 0 0 9px rgba(63,174,90,0); } 100% { box-shadow: 0 0 0 0 rgba(63,174,90,0); } }
+      .meter { width: 92px; height: 8px; border-radius: 99px; background: rgba(255,255,255,.32); overflow: hidden; }
+      .meter i { display: block; height: 100%; width: 86%; background: #ffffff; border-radius: 99px; }
+
+      /* ---------- sections ---------- */
+      section { padding: 4.2rem 0; }
+      /* Tab Playground / Galeri: ruang atas lega biar judul tidak
+         mepet ketiban navbar melayang (Beranda aman lewat padding hero). */
+      section[data-page] { padding-top: 9rem; padding-bottom: 5.5rem; }
+      section[data-page] .sec-head { margin-bottom: 3rem; }
+      section[data-page] .grid, section[data-page] .gal-grid { gap: 1.6rem; }
+      @media (max-width: 760px) {
+        section[data-page] { padding-top: 12.5rem; }
+        section[data-page] .sec-head { margin-bottom: 2.4rem; }
+      }
+      .sec-head { max-width: 40rem; margin-bottom: 2.2rem; }
+      .sec-head h2 { font-size: clamp(1.9rem, 3.6vw, 2.7rem); font-weight: 600; }
+      .sec-head p { margin-top: .8rem; color: var(--ink-soft); font-size: 1.05rem; }
+
+      .grid { display: grid; gap: 1.2rem; }
+      .grid-3 { grid-template-columns: repeat(3, 1fr); }
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+      @media (max-width: 920px) { .grid-3 { grid-template-columns: 1fr 1fr; } }
+      @media (max-width: 620px) { .grid-3, .grid-2 { grid-template-columns: 1fr; } }
+      .pad { padding: 1.6rem; }
+      .pad h3 { font-size: 1.22rem; font-weight: 600; margin-bottom: .5rem; }
+      .pad p { color: var(--ink-soft); font-size: .97rem; }
+
+      /* kontrol bersama (dipakai Studio Generate di Playground) */
+      .btn-sm { min-height: 40px; padding: .5rem 1.05rem; font-size: .9rem; }
+      .switch {
+        position: relative; width: 62px; height: 36px; flex: none;
+        border-radius: 999px; border: 0;
+        background: var(--glass-fill); cursor: pointer; padding: 0;
+        -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+        transition: background .2s ease;
+      }
+      .switch::after {
+        content: ""; position: absolute; top: 3px; left: 3px; width: 28px; height: 28px; border-radius: 50%;
+        background: linear-gradient(145deg, #ffffff, #dbeeff);
+        box-shadow: 0 3px 8px rgba(10,60,120,.35), inset 0 1px 0 #fff;
+        transition: transform .22s cubic-bezier(.5,1.6,.4,1);
+      }
+      .switch[aria-checked="true"] { background: rgba(255,255,255,.92); }
+      .switch[aria-checked="true"]::after { background: #3f96e6; }
+      .switch[aria-checked="true"]::after { transform: translateX(26px); }
+      .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.1rem; }
+      .switch-row .lbl { font-weight: 600; }
+      .switch-row .st { font-size: .86rem; color: var(--ink-soft); }
+      .segmented {
+        display: inline-flex; padding: 5px; gap: 4px; border-radius: 999px; margin-top: 1.1rem;
+        background: var(--glass-fill); border: 0;
+        -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px);
+        max-width: 100%; flex-wrap: wrap;
+      }
+      .segmented button {
+        border: 0; background: transparent; font: inherit; font-weight: 600; font-size: .9rem; color: var(--ink-soft);
+        padding: .5rem 1rem; min-height: 40px; border-radius: 999px; cursor: pointer; transition: all .18s ease;
+      }
+      .segmented button:hover { color: var(--ink); }
+      .segmented button[aria-pressed="true"] {
+        background: #ffffff; color: #14365e;
+        box-shadow: 0 6px 14px -6px rgba(10,60,120,.5), inset 0 1px 0 rgba(255,255,255,1);
+      }
+      /* Pil aktif yang putih: hover-nya juga harus terasa — semburat pelangi tipis + bayangan menguat */
+      .segmented button[aria-pressed="true"]:hover {
+        background: linear-gradient(120deg, #ffffff 0%, #e9f6ff 45%, #fdf0ff 100%);
+        box-shadow: 0 12px 22px -8px rgba(10,60,120,.55), 0 0 0 4px rgba(255,255,255,.16), inset 0 1px 0 rgba(255,255,255,1);
+      }
+      /* playground */
+      .play { display: grid; grid-template-columns: 1.15fr .85fr; gap: 1.2rem; align-items: stretch; }
+      @media (max-width: 920px) { .play { grid-template-columns: 1fr; } }
+      .play-stage {
+        border-radius: var(--radius); overflow: hidden; position: relative; min-height: 340px;
+        display: flex; align-items: center; justify-content: center; padding: 2rem;
+        background: var(--bg-deep) url("assets/sky-clouds.jpg") center / cover no-repeat;
+      }
+      .play-card {
+        --p-blur: 32px; --p-sat: 130%; --p-alpha: .20; --p-radius: 26px;
+        width: min(340px, 100%); padding: 1.5rem; color: #ffffff;
+        background: linear-gradient(135deg, rgba(255,255,255,var(--p-alpha)), rgba(255,255,255,.12) 60%, rgba(255,255,255,calc(var(--p-alpha) * .7)));
+        -webkit-backdrop-filter: blur(var(--p-blur)) saturate(var(--p-sat));
+        backdrop-filter: blur(var(--p-blur)) saturate(var(--p-sat));
+        border: 0; border-radius: var(--p-radius);
+        box-shadow: 0 24px 44px -16px rgba(10,60,120,.5);
+      }
+      .play-card h3 { font-size: 1.3rem; margin-bottom: .4rem; }
+      .play-card p { font-size: .94rem; color: rgba(255,255,255,.86); }
+      .play-card .row { display: flex; gap: .6rem; margin-top: 1.1rem; }
+      .play-card .row span { font-size: .8rem; font-weight: 700; padding: .4rem .75rem; border-radius: 999px; background: rgba(255,255,255,.5); }
+      .controls { padding: 1.6rem; display: flex; flex-direction: column; gap: 1.15rem; }
+      .ctl label { display: flex; justify-content: space-between; font-weight: 600; font-size: .93rem; margin-bottom: .45rem; }
+      .ctl label output { font-variant-numeric: tabular-nums; color: #ffffff; font-weight: 700; }
+      input[type="range"] { width: 100%; accent-color: #ffffff; height: 36px; cursor: pointer; }
+      .codebox {
+        background: var(--code-bg); color: var(--code-ink); border-radius: 18px; padding: 1.1rem 1.2rem;
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .83rem; line-height: 1.65;
+        overflow-x: auto; white-space: pre; margin: 0;
+      }
+      .copy-row { display: flex; align-items: center; gap: .8rem; }
+      .copy-msg { font-size: .88rem; color: #ffffff; font-weight: 700; min-height: 1.4em; }
+
+      /* templates */
+      .tpl { padding: 1.6rem; display: flex; flex-direction: column; gap: .55rem; height: 100%; }
+      .tpl .top { display: flex; align-items: flex-start; justify-content: space-between; gap: .8rem; }
+      .tpl h3 { font-size: 1.28rem; font-weight: 600; }
+      .tpl p { color: var(--ink-soft); font-size: .96rem; flex: 1; }
+      .badge {
+        flex: none; font-size: .74rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+        padding: .35rem .65rem; border-radius: 999px;
+      }
+      .badge-free { background: rgba(255,255,255,.22); color: #ffffff; }
+      .badge-premium { background: rgba(13,47,82,.28); color: #ffffff; }
+      .badge-pick { background: #ffffff; color: #14365e; }
+      .tpl a.visit {
+        margin-top: .6rem; display: inline-flex; align-items: center; gap: .45rem;
+        font-weight: 700; color: #ffffff; text-decoration: none; padding: .5rem 0; min-height: 40px;
+      }
+      .tpl a.visit:hover { text-decoration: underline; }
+      .tpl .src { font-size: .82rem; color: var(--ink-soft); }
+
+      /* galeri hasil generate */
+      .gal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; align-items: start; }
+      @media (max-width: 620px) { .gal-grid { grid-template-columns: 1fr; } }
+      .gal-card { padding: 1rem; border-radius: 28px; }
+      .gal-card figure { position: relative; margin: 0; border-radius: 20px; overflow: hidden; box-shadow: 0 16px 32px -14px rgba(10,60,120,.5); }
+      .gal-card figure img { width: 100%; aspect-ratio: 1/1; object-fit: cover; display: block; }
+      .gal-card figure::after {
+        content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px;
+        background: conic-gradient(from 210deg, #ff8ac2, #b79cff, #7cc4ff, #8ef0c8, #ffe08a, #ff8ac2);
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor; mask-composite: exclude;
+        opacity: 0; transition: opacity .25s ease; pointer-events: none;
+      }
+      .gal-card:hover figure::after { opacity: .95; }
+      .gal-card .cap { padding: .95rem .35rem .35rem; }
+      .gal-card .t { font-family: "Clash Display", sans-serif; font-weight: 600; font-size: 1.12rem; }
+      .gal-card .prompt { margin-top: .3rem; font-size: .92rem; color: var(--ink-soft); text-shadow: 0 1px 8px rgba(10,60,120,.32); }
+      .gal-card .show-meta { margin-top: .75rem; }
+      .gal-card .gal-use { margin-top: 1rem; width: 100%; }
+
+      /* cuplikan film di beranda — pemutar besar di kiri + daftar thumbnail di kanan */
+      .film { padding-top: 1rem; }
+      .film-card { padding: 1rem; border-radius: 28px; }
+      /* Daftar video menempel setinggi pemutar utama (posisi absolut terhadap
+         layout) dan kelebihan isinya di-scroll di dalam daftar itu sendiri —
+         jadi setinggi apa pun daftarnya, tinggi panel tidak pernah berubah. */
+      .film-layout { position: relative; }
+      .film-main { margin-right: calc(236px + 1.1rem); }
+      .film-main figure { position: relative; margin: 0; border-radius: 20px; overflow: hidden; box-shadow: 0 16px 32px -14px rgba(10,60,120,.5); }
+      .film-main video { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: #0a2238; }
+      .film-main figure::after {
+        content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px;
+        background: conic-gradient(from 210deg, #ff8ac2, #b79cff, #7cc4ff, #8ef0c8, #ffe08a, #ff8ac2);
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor; mask-composite: exclude;
+        opacity: 0; transition: opacity .25s ease; pointer-events: none;
+      }
+      .film-card:hover .film-main figure::after { opacity: .95; }
+      /* Ikon audio pemutar utama: transparan tanpa bingkai — hanya ikon
+         speaker yang melayang di pojok kanan bawah video, tanpa pil,
+         latar, bingkai, maupun bayangan kotak. Default mati (video jalan
+         senyap), klik ikon untuk menyalakan / mematikan suara. */
+      .film-sound-btn {
+        position: absolute; right: .7rem; bottom: .7rem; z-index: 3;
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+        background: transparent; color: #ffffff; cursor: pointer;
+        filter: drop-shadow(0 2px 7px rgba(0,0,0,.7));
+        transition: transform .18s ease;
+      }
+      .film-sound-btn:hover { transform: translateY(-2px) scale(1.1); }
+      .film-sound-btn:active { transform: scale(.92); }
+      .film-sound-btn svg { flex: none; display: block; }
+      .film-main .cap { padding: .95rem .35rem 0; }
+      .film-main .t { font-family: "Clash Display", sans-serif; font-weight: 600; font-size: 1.12rem; }
+      .film-main .desc { margin-top: .3rem; font-size: .92rem; color: var(--ink-soft); text-shadow: 0 1px 8px rgba(10,60,120,.32); }
+      .film-list {
+        position: absolute; top: 0; right: 0; bottom: 0; width: 236px;
+        display: grid; gap: .8rem; align-content: start;
+        overflow-y: auto; overscroll-behavior: contain; padding-right: .35rem;
+      }
+      .film-thumb {
+        position: relative; padding: 0; border: 0; border-radius: 14px; overflow: hidden; cursor: pointer;
+        background: rgba(255,255,255,.08); font: inherit; color: var(--ink); text-align: left;
+        transition: transform .18s ease, box-shadow .25s ease, background .2s ease;
+      }
+      .film-thumb:hover { transform: translateY(-3px); background: rgba(255,255,255,.16); box-shadow: 0 14px 26px -10px rgba(10,60,120,.55); }
+      .film-thumb::after {
+        content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px;
+        background: conic-gradient(from 210deg, #ff8ac2, #b79cff, #7cc4ff, #8ef0c8, #ffe08a, #ff8ac2);
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor; mask-composite: exclude;
+        opacity: 0; transition: opacity .25s ease; pointer-events: none;
+      }
+      .film-thumb:hover::after { opacity: .95; }
+      .film-thumb.active { box-shadow: 0 0 0 2px #ffffff, 0 12px 24px -10px rgba(10,60,120,.55); }
+      .ft-media { position: relative; display: block; }
+      .ft-media img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; }
+      .ft-play {
+        position: absolute; right: .45rem; bottom: .45rem; width: 26px; height: 26px; border-radius: 50%;
+        background: rgba(10,30,55,.72); display: flex; align-items: center; justify-content: center; pointer-events: none;
+      }
+      .film-thumb.active .ft-play { background: #ffffff; }
+      .film-thumb.active .ft-play svg { fill: #14365e; }
+      @media (max-width: 760px) {
+        .film-main { margin-right: 0; }
+        .film-list {
+          position: static; width: auto; margin-top: 1.1rem;
+          grid-template-columns: 1fr 1fr; max-height: 330px;
+        }
+      }
+
+      /* palette */
+      .swatches { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; }
+      @media (max-width: 920px) { .swatches { grid-template-columns: 1fr 1fr; } }
+      @media (max-width: 480px) { .swatches { grid-template-columns: 1fr; } }
+      .swatch { overflow: hidden; padding: 0; text-align: left; font: inherit; cursor: pointer; color: var(--ink); width: 100%; }
+      .swatch .fill { display: block; height: 110px; }
+      .swatch .info { display: block; padding: 1rem 1.2rem 1.2rem; }
+      .swatch .nm { font-family: "Clash Display", sans-serif; font-weight: 600; font-size: 1.05rem; }
+      .swatch .hx { display: block; font-family: ui-monospace, Menlo, monospace; font-size: .86rem; color: var(--ink-soft); margin-top: .15rem; }
+      .swatch .hint { display: block; font-size: .78rem; color: #ffffff; font-weight: 700; margin-top: .35rem; opacity:.9; }
+
+      /* showcase — contoh hasil generate gambar */
+      .showcase { padding: 1.15rem; border-radius: 28px; text-align:left; }
+      .showcase-top { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding:.15rem .35rem .85rem; }
+      .showcase h3 { font-size:1.3rem; font-weight:600; letter-spacing:-.02em; }
+      .showcase .beta { font-size:.68rem; font-weight:800; letter-spacing:.12em; padding:.35rem .6rem; border-radius:999px; background:rgba(255,255,255,.22); white-space:nowrap; }
+      .show-main { margin:0; border-radius:20px; overflow:hidden; box-shadow:0 16px 32px -14px rgba(10,60,120,.5); }
+      .show-main img { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; }
+      .show-cap { padding:.95rem .35rem 0; }
+      .show-cap .t { font-family:"Clash Display", sans-serif; font-weight:600; font-size:1.08rem; }
+      .show-cap .prompt { margin-top:.3rem; font-size:.9rem; color:var(--ink-soft); display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+      .show-meta { display:flex; flex-wrap:wrap; gap:.45rem; margin-top:.75rem; }
+      .show-meta span { font-size:.78rem; font-weight:700; padding:.32rem .65rem; border-radius:999px; background:rgba(255,255,255,.16); color:#fff; }
+      .show-meta span.model { background:#ffffff; color:#14365e; }
+      .show-thumbs { display:grid; grid-template-columns:repeat(4,1fr); gap:.55rem; margin-top:1rem; }
+      .show-thumb { position:relative; padding:0; border:0; border-radius:14px; overflow:hidden; cursor:pointer; background:transparent; transition:transform .18s ease, box-shadow .25s ease; }
+      .show-thumb img { width:100%; aspect-ratio:1/1; object-fit:cover; display:block; }
+      .show-thumb::after { content:""; position:absolute; inset:0; border-radius:inherit; padding:1.5px; background: conic-gradient(from 210deg, #ff8ac2, #b79cff, #7cc4ff, #8ef0c8, #ffe08a, #ff8ac2); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity:0; transition: opacity .25s ease; pointer-events:none; }
+      .show-thumb:hover { transform:translateY(-3px); box-shadow:0 14px 26px -10px rgba(10,60,120,.55); }
+      .show-thumb:hover::after { opacity:.95; }
+      .show-thumb.active { box-shadow:0 0 0 2px #ffffff, 0 12px 24px -10px rgba(10,60,120,.55); }
+      .showcase .cta { position:relative; overflow:hidden; margin-top:1.05rem; width:100%; min-height:52px; border:0; border-radius:14px; background:#fff; color:#1c2b3a; font:inherit; font-weight:700; font-size:.98rem; cursor:pointer; box-shadow:0 10px 24px -10px rgba(10,60,120,.45); transition: transform .2s ease, box-shadow .25s ease, background .25s ease; }
+      .showcase .cta::before { content:""; position:absolute; inset:0; pointer-events:none; background: linear-gradient(115deg, transparent 25%, rgba(150,205,255,.5) 45%, rgba(255,170,220,.4) 55%, transparent 75%); transform: translateX(-130%); transition: transform .55s ease; }
+      .showcase .cta::after { content:""; position:absolute; inset:0; border-radius:inherit; padding:2px; background: conic-gradient(from 210deg, #ff8ac2, #b79cff, #7cc4ff, #8ef0c8, #ffe08a, #ff8ac2); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; opacity:0; transition: opacity .25s ease; pointer-events:none; }
+      .showcase .cta:hover { transform: translateY(-3px) scale(1.015); background: linear-gradient(120deg, #ffffff 0%, #e9f6ff 45%, #fdf0ff 100%); box-shadow: 0 24px 42px -12px rgba(10,60,120,.6), 0 10px 26px -6px rgba(255,255,255,.6), 0 0 0 6px rgba(255,255,255,.18), inset 0 1px 0 rgba(255,255,255,1); }
+      .showcase .cta:hover::before { transform: translateX(130%); }
+      .showcase .cta:hover::after { opacity: 1; }
+      .showcase .cta:active { transform:scale(.98); }
+      /* Contoh Hasil Generate: kartu mendatar selebar halaman, tepat di atas seksi film —
+         gambar persegi di kiri, judul/keterangan/thumbnail/tombol menyamping di kanan. */
+      .showcase-sec { padding: .5rem 0 1.5rem; }
+      .showcase-h { display: flex; gap: 1.5rem; align-items: stretch; }
+      .showcase-h .show-main { flex: 0 0 min(320px, 38%); display: flex; }
+      .showcase-h .show-main img { height: 100%; }
+      .showcase-h .show-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+      /* Anak kolom kanan tidak boleh terkompres: kalau tingginya ditahan kolom
+         gambar, isinya yang bertambah — bukan thumbnail yang tertimpa tombol. */
+      .showcase-h .show-body > * { flex-shrink: 0; }
+      .showcase-h .showcase-top { padding-top: .1rem; }
+      .showcase-h .show-cap { padding: .35rem .35rem 0; }
+      .showcase-h .show-cap .prompt { -webkit-line-clamp: 3; }
+      .showcase-h .show-thumbs { max-width: 470px; margin-bottom: 1.05rem; }
+      .showcase-h .cta { margin-top: auto; }
+      @media (max-width: 760px) {
+        .showcase-h { flex-direction: column; }
+        .showcase-h .show-main { flex: none; }
+        .showcase-h .show-main img { height: auto; }
+        .showcase-h .show-thumbs { max-width: none; margin-bottom: 0; }
+        .showcase-h .cta { margin-top: 1.05rem; }
+      }
+      .hero h1, .sec-head h2 { text-shadow: 0 2px 22px rgba(30,100,180,.28); }
+      .sec-head p, .pad p, .hero .lede { text-shadow: 0 1px 10px rgba(10,60,120,.30); }
+      .glass h3, .glass .lbl, .showcase h3, .foot .l { text-shadow: 0 1px 10px rgba(10,60,120,.35); }
+      .tpl p, .notif .ss, .switch-row .st, .showcase .prompt { text-shadow: 0 1px 8px rgba(10,60,120,.32); }
+      .stage-card { background: transparent; border:0; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; padding:0; }
+      .stage-card::before { display:none; }
+
+      /* ---------- tabs halaman ---------- */
+      .tabs-on [data-page] { display: none; }
+      .tabs-on [data-page].active { display: block; }
+      .nav-links a.active {
+        background: #ffffff; color: #14365e;
+        box-shadow: 0 6px 14px -6px rgba(10,60,120,.5), inset 0 1px 0 rgba(255,255,255,1);
+      }
+      .nav-links a.active:hover { color: #14365e; }
+      .mobile-tabs { display: none; }
+      /* Di HP saja: kata "Playground" pada label tab disembunyikan biar
+         deretan tab ramping — di desktop label tetap utuh. */
+      @media (max-width: 760px) {
+        .nav-links .tab-word, .mobile-tabs .tab-word { display: none; }
+      }
+      @media (max-width: 760px) {
+        .nav-shell { flex-direction: column; align-items: center; gap: .5rem; }
+        .mobile-tabs {
+          display: flex; flex-wrap: wrap; justify-content: center; gap: .55rem;
+          padding: .45rem; border-radius: 999px; max-width: 100%;
+        }
+        .mobile-tabs button {
+          position: relative; border: 0; background: transparent; font: inherit; font-weight: 600; font-size: .88rem;
+          color: var(--ink-soft); padding: .5rem .8rem; min-height: 40px; border-radius: 999px; cursor: pointer;
+          transition: all .18s ease;
+        }
+        .mobile-tabs button:hover { color: var(--ink); background: rgba(255,255,255,.16); }
+        .mobile-tabs button.active { background: #ffffff; color: #14365e; box-shadow: 0 6px 14px -6px rgba(10,60,120,.5); }
+        .hero { padding-top: 12.5rem; }
+      }
+
+      /* ---------- studio generate ---------- */
+      .gen-panel { padding: 1.35rem 1.5rem 1.5rem; }
+      @media (max-width: 620px) { .gen-panel { padding: 1.1rem 1rem 1.25rem; } }
+      .gen-label { display: block; font-weight: 700; font-size: .9rem; margin-bottom: .38rem; }
+      .gen-label-note { font-weight: 500; color: var(--ink-soft); font-size: .85rem; }
+      .model-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; margin-bottom: .95rem; }
+      @media (max-width: 560px) { .model-grid { grid-template-columns: 1fr; } }
+      .model-opt {
+        position: relative; text-align: left; font: inherit; cursor: pointer; color: var(--ink);
+        padding: .78rem .95rem; border-radius: 18px; border: 0;
+        background: var(--glass-fill);
+        -webkit-backdrop-filter: blur(22px) saturate(115%); backdrop-filter: blur(22px) saturate(115%);
+        transition: transform .18s ease, background .2s ease, box-shadow .25s ease;
+      }
+      .model-opt:hover { transform: translateY(-2px); }
+      .model-opt .m-name { display: block; font-family: "Clash Display", sans-serif; font-weight: 600; font-size: 1.03rem; }
+      .model-opt .m-desc { display: block; margin-top: .18rem; font-size: .83rem; line-height: 1.4; color: var(--ink-soft); }
+      .model-opt[aria-pressed="true"] { background: #ffffff; color: #14365e; box-shadow: 0 14px 28px -12px rgba(10,60,120,.55), inset 0 1px 0 #fff; }
+      .model-opt[aria-pressed="true"] .m-desc { color: rgba(20,54,94,.75); }
+      .model-opt::after, .chip-opt::after, .mobile-tabs button::after {
+        content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px;
+        background: conic-gradient(from 210deg, #ff8ac2, #b79cff, #7cc4ff, #8ef0c8, #ffe08a, #ff8ac2);
+        -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor; mask-composite: exclude;
+        opacity: 0; transition: opacity .25s ease; pointer-events: none;
+      }
+      .model-opt:hover::after, .chip-opt:hover::after, .mobile-tabs button:hover::after { opacity: .95; }
+      .gen-panel .segmented { margin-top: 0; }
+      .gen-panel .switch-row { margin-top: 0; }
+      .gen-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 1.3rem; margin-top: .95rem; }
+      @media (max-width: 920px) { .gen-grid { grid-template-columns: 1fr; } }
+      .param-group { margin-bottom: .85rem; }
+      .param-group:last-child { margin-bottom: 0; }
+      .gen-prompt {
+        width: 100%; min-height: 104px; resize: vertical; font: inherit; font-size: .96rem; line-height: 1.5;
+        color: var(--ink); background: rgba(255,255,255,.08); border: 0; border-radius: 16px; padding: .8rem .95rem;
+        -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+      }
+      .gen-prompt::placeholder { color: var(--ink-soft); }
+      .gen-prompt:focus { outline: 2px solid rgba(255,255,255,.85); outline-offset: 2px; }
+      .chips { display: flex; flex-wrap: wrap; gap: .35rem; }
+      .chip-opt {
+        position: relative; border: 0; font: inherit; font-weight: 600; font-size: .86rem; cursor: pointer;
+        color: var(--ink-soft); background: rgba(255,255,255,.10);
+        padding: .36rem .78rem; min-height: 34px; border-radius: 999px;
+        transition: all .18s ease;
+      }
+      .chip-opt:hover { color: var(--ink); background: rgba(255,255,255,.2); transform: translateY(-1px); }
+      .chip-opt[aria-pressed="true"] { background: #ffffff; color: #14365e; box-shadow: 0 6px 14px -6px rgba(10,60,120,.5); }
+      .ref-row { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; }
+      .ref-count { font-size: .88rem; color: var(--ink-soft); }
+      .ref-thumbs { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: .7rem; }
+      .ref-thumbs:empty { margin-top: 0; }
+      .ref-thumb { position: relative; width: 56px; height: 56px; border-radius: 12px; overflow: hidden; flex: none; box-shadow: 0 8px 18px -8px rgba(10,60,120,.5); }
+      .ref-thumb img { width: 100%; height: 100%; object-fit: cover; }
+      .ref-thumb button {
+        position: absolute; top: 3px; right: 3px; width: 22px; height: 22px; min-height: 22px; border-radius: 50%;
+        border: 0; background: rgba(10,30,55,.75); color: #fff; font-size: .8rem; line-height: 1; cursor: pointer;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .gen-actions { display: flex; align-items: center; gap: .9rem; flex-wrap: wrap; margin-top: 1.05rem; }
+      .gen-summary { margin-top: 1rem; display: none; }
+      .gen-summary.show { display: block; }
+
+      /* Katalog model Studio: kotak pencarian + daftar model yang bisa
+         di-scroll di dalam panel (tinggi panel tidak ikut membengkak
+         walau modelnya puluhan), lengkap dengan lencana mode tiap model. */
+      .model-tools { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; margin-bottom: .7rem; }
+      .model-search {
+        flex: 1 1 220px; font: inherit; font-size: .94rem; color: var(--ink);
+        background: rgba(255,255,255,.08); border: 0; border-radius: 999px; padding: .6rem 1rem;
+        -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+      }
+      .model-search::placeholder { color: var(--ink-soft); }
+      .model-search:focus { outline: 2px solid rgba(255,255,255,.85); outline-offset: 2px; }
+      .model-count { font-size: .86rem; color: var(--ink-soft); font-weight: 600; white-space: nowrap; }
+      .model-scroll {
+        max-height: 318px; overflow-y: auto; overscroll-behavior: contain;
+        padding-right: .35rem; margin-bottom: .95rem;
+      }
+      .model-scroll .model-grid { margin-bottom: 0; }
+      .model-opt .m-modes { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .5rem; }
+      .mode-badge {
+        font-size: .68rem; font-weight: 800; letter-spacing: .05em;
+        padding: .22rem .5rem; border-radius: 999px;
+        background: rgba(255,255,255,.18); color: #ffffff;
+      }
+      .model-opt[aria-pressed="true"] .mode-badge { background: rgba(20,54,94,.14); color: #14365e; }
+      .model-empty { font-size: .92rem; color: var(--ink-soft); padding: .6rem .2rem; }
+      .ref-file {
+        display: inline-flex; align-items: center; gap: .55rem; max-width: 100%;
+        font-size: .86rem; font-weight: 600; color: var(--ink);
+        background: rgba(255,255,255,.10); border-radius: 12px; padding: .5rem .55rem .5rem .8rem;
+      }
+      .ref-file .rf-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 240px; }
+      .ref-file button {
+        flex: none; width: 22px; height: 22px; min-height: 22px; border-radius: 50%;
+        border: 0; background: rgba(10,30,55,.75); color: #fff; font-size: .8rem; line-height: 1; cursor: pointer;
+        display: flex; align-items: center; justify-content: center;
+      }
+      @media (max-width: 1180px) { .nav-cta { display: none; } }
+
+      /* Panel Studio dipadatkan biar tidak kepanjangan ke bawah:
+         baris Mode sebaris dengan labelnya, dan grup parameter tiap model
+         disusun grid dua kolom (Rasio membentang penuh di baris pertama,
+         Resolusi/Jumlah dan Format/saklar berbagi baris). */
+      .gen-panel > .param-group { display: flex; align-items: center; gap: .9rem; margin-bottom: 0; flex-wrap: wrap; }
+      .gen-panel > .param-group .gen-label { margin-bottom: 0; }
+      .gen-panel .segmented button { min-height: 36px; padding: .42rem .9rem; font-size: .88rem; }
+      .params-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem 1.1rem; align-items: start; }
+      .params-grid .param-group { margin-bottom: 0; min-width: 0; }
+      .params-grid .param-group:first-child { grid-column: 1 / -1; }
+      .gen-panel .switch-row { gap: .7rem; }
+      .gen-panel .switch-row .st { font-size: .8rem; line-height: 1.4; }
+      @media (max-width: 480px) {
+        .params-grid { gap: .7rem .7rem; }
+        .gen-panel .switch { width: 54px; height: 32px; }
+        .gen-panel .switch::after { width: 25px; height: 25px; }
+        .gen-panel .switch[aria-checked="true"]::after { transform: translateX(22px); }
+      }
+
+      footer { padding: 3rem 0 3.5rem; }
+      .foot {
+        padding: 1.5rem 1.8rem; display: flex; flex-wrap: wrap; gap: 1rem;
+        align-items: center; justify-content: space-between;
+      }
+      .foot .l { font-family: "Clash Display", sans-serif; font-weight: 600; font-size: 1.05rem; }
+      .foot .r { font-size: .88rem; color: var(--ink-soft); }
+
+      /* ---------- semua tampilan scrollbar disembunyikan di seluruh halaman —
+         halaman, daftar video, daftar model, kotak kode, semuanya tetap bisa
+         di-scroll (roda mouse, sentuh, keyboard), hanya batangnya yang hilang ---------- */
+      * { scrollbar-width: none; -ms-overflow-style: none; }
+      *::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+      /* ---------- galeri: judul sub-bagian + kartu hasil video ---------- */
+      .gal-sub { font-family: "Clash Display", sans-serif; font-weight: 600; font-size: 1.4rem; margin: 2.4rem 0 1.1rem; text-shadow: 0 2px 18px rgba(30,100,180,.28); }
+      .gal-sub.first { margin-top: 0; }
+      .gal-card figure video { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: #0a2238; }
+
+      /* ---------- mode terang: perbaikan keterbacaan ----------
+         Di mode gelap teks putih di atas foto langit yang digelapkan memang
+         terbaca; di mode terang foto langitnya cerah, jadi semua teks yang
+         hardcode putih dibalik jadi biru laut gelap, chip yang tadinya
+         putih transparan digelapkan sedikit, dan bayangan teks diganti
+         halo putih lembut (bukan bayangan biru gelap punya mode gelap). */
+      [data-theme="light"] .gold-text { color: #123a63; text-shadow: 0 1px 16px rgba(255,255,255,.8), 0 0 2px rgba(255,255,255,.65); }
+      [data-theme="light"] .kicker { color: #123a63; }
+      [data-theme="light"] .kicker .dot { background: #2f7fd1; box-shadow: 0 0 0 4px rgba(47,127,209,.28); }
+      [data-theme="light"] .btn-glass { color: #123a63; }
+      [data-theme="light"] .meta-chip b { color: #ffffff; }
+      [data-theme="light"] .show-meta span { background: rgba(18,52,92,.13); color: #123a63; }
+      [data-theme="light"] .mode-badge { background: rgba(18,52,92,.13); color: #123a63; }
+      [data-theme="light"] .copy-msg { color: #123a63; }
+      [data-theme="light"] .gen-prompt, [data-theme="light"] .model-search { background: rgba(255,255,255,.38); }
+      [data-theme="light"] .chip-opt { background: rgba(255,255,255,.32); }
+      [data-theme="light"] .chip-opt:hover { background: rgba(255,255,255,.55); }
+      [data-theme="light"] input[type="range"] { accent-color: #2f7fd1; }
+      [data-theme="light"] :focus-visible { outline-color: #1c5fa8; }
+      [data-theme="light"] .film-thumb.active { box-shadow: 0 0 0 2px #2f7fd1, 0 12px 24px -10px rgba(10,60,120,.55); }
+      [data-theme="light"] .show-thumb.active { box-shadow: 0 0 0 2px #2f7fd1, 0 12px 24px -10px rgba(10,60,120,.55); }
+      [data-theme="light"] .film-thumb.active .ft-play { background: #2f7fd1; }
+      [data-theme="light"] .film-thumb.active .ft-play svg { fill: #ffffff; }
+      [data-theme="light"] .hero h1, [data-theme="light"] .sec-head h2, [data-theme="light"] .gal-sub { text-shadow: 0 1px 20px rgba(255,255,255,.85); }
+      [data-theme="light"] .sec-head p, [data-theme="light"] .hero .lede { text-shadow: 0 1px 10px rgba(255,255,255,.7); }
+      [data-theme="light"] .glass h3, [data-theme="light"] .glass .lbl, [data-theme="light"] .showcase h3, [data-theme="light"] .foot .l { text-shadow: 0 1px 10px rgba(255,255,255,.6); }
+      [data-theme="light"] .gal-card .prompt, [data-theme="light"] .film-main .desc, [data-theme="light"] .showcase .prompt, [data-theme="light"] .switch-row .st { text-shadow: 0 1px 8px rgba(255,255,255,.6); }
+    </style>
+    <style>
+      /* RangerSagasix Web — hasil generate beneran & gerbang login */
+      .btn[disabled] { opacity: .55; pointer-events: none; }
+      .gen-result { margin-top: 1rem; display: none; }
+      .gen-result.show { display: grid; gap: 1.1rem; }
+      .res-item img, .res-item video { width: 100%; height: auto; display: block; border-radius: 18px; }
+      .res-actions { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: .6rem; }
+      .res-err { color: var(--ink-soft); margin: 0; }
+      #loginGate { position: fixed; inset: 0; z-index: 300; display: none; align-items: center; justify-content: center; padding: 1.2rem; background: rgba(8, 22, 40, .48); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+      #loginGate.show { display: flex; }
+      .login-card { width: min(24rem, 100%); padding: 1.6rem; border-radius: 24px; }
+      .login-card h3 { margin: 0 0 .4rem; font-family: "Clash Display", sans-serif; font-size: 1.35rem; }
+      .login-card p { margin: 0 0 1rem; }
+      .login-input { width: 100%; box-sizing: border-box; margin-bottom: .7rem; padding: .7rem .9rem; border: 0; border-radius: 14px; background: rgba(255, 255, 255, .16); color: var(--ink); font: inherit; }
+      .login-input::placeholder { color: var(--ink-soft); }
+      #loginError { color: #ffb4ab; min-height: 1.2em; margin: 0 0 .8rem; }
+      [data-theme="light"] #loginError { color: #b3261e; }
+    </style>
+  </head>
+  <body>
+    <div class="ambient" aria-hidden="true"></div>
+    <canvas class="water" id="waterMain" aria-hidden="true"></canvas>
+    <div class="grain" aria-hidden="true"></div>
+
+    <div class="nav-shell">
+      <nav class="glass" aria-label="Navigasi utama">
+        <a class="brand" href="#atas">
+          <svg width="26" height="30" viewBox="0 0 26 30" aria-hidden="true"><defs><linearGradient id="gld" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#bfe2ff"/><stop offset="1" stop-color="#5aaef0"/></linearGradient></defs><path d="M13 0 25 3.5v9c0 7.8-5.1 13.9-12 17.5C6.1 26.4 1 20.3 1 12.5v-9Z" fill="url(#gld)"/><path d="M13 4.2 21.5 6.6v6c0 5.9-3.6 10.6-8.5 13.4C8.1 23.2 4.5 18.5 4.5 12.6v-6Z" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="1.4"/><path d="M8 10.2 13 17l5-6.8h-3.4L13 12.6l-1.6-2.4Z" fill="#2f7fd1"/></svg>
+          RangerSagasix
+        </a>
+        <div class="nav-links">
+          <a href="#beranda" data-tab="beranda" class="active">Beranda</a>
+          <a href="#pgimage" data-tab="pgimage"><span class="tab-word">Playground </span>Image</a>
+          <a href="#pgvideo" data-tab="pgvideo"><span class="tab-word">Playground </span>Video</a>
+          <a href="#pgmotion" data-tab="pgmotion"><span class="tab-word">Playground </span>Motion</a>
+        </div>
+        <button class="icon-btn" id="themeBtn" type="button" aria-label="Ganti tema terang / gelap">
+          <svg id="themeIconSun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M4.9 4.9l1.7 1.7M17.4 17.4l1.7 1.7M19.1 4.9l-1.7 1.7M6.6 17.4l-1.7 1.7"/></svg>
+          <svg id="themeIconMoon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" style="display:none"><path d="M20.6 14.2A8.8 8.8 0 0 1 9.8 3.4a.6.6 0 0 0-.8-.8 10.5 10.5 0 1 0 12.4 12.4.6.6 0 0 0-.8-.8Z"/></svg>
+        </button>
+        <a class="btn btn-gold nav-cta" href="#galeri" data-goto="galeri">Galeri</a>
+      </nav>
+      <div class="mobile-tabs glass" role="group" aria-label="Tab halaman">
+        <button type="button" data-tab="beranda" class="active">Beranda</button>
+        <button type="button" data-tab="pgimage"><span class="tab-word">Playground </span>Image</button>
+        <button type="button" data-tab="pgvideo"><span class="tab-word">Playground </span>Video</button>
+        <button type="button" data-tab="pgmotion"><span class="tab-word">Playground </span>Motion</button>
+      </div>
+    </div>
+
+    <main id="atas">
+     <div data-page="beranda" class="active">
+      <!-- ================= HERO ================= -->
+      <div class="wrap">
+        <div class="hero">
+          <div>
+            <span class="kicker glass"><span class="dot"></span> Studio Kreatif AI</span>
+            <h1>Imajinasi liar, <span class="gold-text">jadi karya nyata.</span></h1>
+            <p class="lede">
+              Selamat datang di RangerSagasix — tempat ide-ide paling liar di kepalamu berubah jadi
+              gambar, video, dan gerakan. Cukup ketik satu prompt, pilih modelnya, lalu saksikan
+              helm kaca, kucing samurai, dan golem salju lahir dari kata-kata. Mau bikin poster
+              epik, adegan sinematik, atau karakter yang bergerak mengikuti gerakanmu sendiri —
+              semua petualangannya berawal dari satu kalimat di sini.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn-gold" href="#pgimage" data-goto="pgimage">Buka Studio Generate Gambar
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+              <a class="btn btn-glass" href="#pgvideo" data-goto="pgvideo">Buka Studio Generate Video
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+              <a class="btn btn-glass" href="#pgmotion" data-goto="pgmotion">Buka Studio Generate Motion
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+              <a class="btn btn-glass" href="#galeri" data-goto="galeri">Lihat Galeri Hasil</a>
+            </div>
+            <div class="hero-meta">
+              <span class="meta-chip glass"><b>66</b>&nbsp;model gambar</span>
+              <span class="meta-chip glass"><b>33</b>&nbsp;model video</span>
+              <span class="meta-chip glass"><b>6</b>&nbsp;model motion</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- ================= CONTOH HASIL GENERATE ================= -->
+      <section class="showcase-sec">
+        <div class="wrap">
+          <div class="glass showcase showcase-h">
+            <figure class="show-main">
+              <img id="showImg" src="assets/helm-kaca.png" alt="Helm ranger berbahan kaca cair transparan dengan aksen emas dan visor hitam" />
+            </figure>
+            <div class="show-body">
+              <div class="showcase-top">
+                <h3>Contoh Hasil Generate</h3>
+                <span class="beta">GALERI</span>
+              </div>
+                <div class="show-cap">
+                  <div class="t" id="showTitle">Helm Kaca Cair</div>
+                  <p class="prompt" id="showPrompt">Helm ranger berbahan kaca cair transparan dengan aksen emas, visor hitam glossy, foto produk studio di atas latar putih bersih.</p>
+                  <div class="show-meta">
+                    <span class="model" id="showModel">Nano Banana 2.1</span>
+                    <span id="showParams">1:1 · 2K · PNG</span>
+                  </div>
+                </div>
+                <div class="show-thumbs" role="group" aria-label="Pilih contoh hasil generate">
+                  <button class="show-thumb active" type="button" aria-label="Contoh 1: Helm Kaca Cair"
+                    data-src="assets/helm-kaca.png"
+                    data-alt="Helm ranger berbahan kaca cair transparan dengan aksen emas dan visor hitam"
+                    data-title="Helm Kaca Cair"
+                    data-model="nano-banana-2.1" data-modelname="Nano Banana 2.1" data-params="1:1 · 2K · PNG"
+                    data-prompt="Helm ranger berbahan kaca cair transparan dengan aksen emas, visor hitam glossy, foto produk studio di atas latar putih bersih.">
+                    <img src="assets/helm-kaca.png" alt="" />
+                  </button>
+                  <button class="show-thumb" type="button" aria-label="Contoh 2: Potret Langit Biru"
+                    data-src="assets/hasil-potret.png"
+                    data-alt="Potret studio perempuan muda bersweater rajut putih berlatar langit biru dan awan"
+                    data-title="Potret Langit Biru"
+                    data-model="seedream-5.5" data-modelname="Seedream 5.5" data-params="1:1 · 2K · PNG"
+                    data-prompt="Potret studio perempuan muda bersweater rajut putih berlatar langit biru dan awan putih, cahaya matahari lembut, detail tajam.">
+                    <img src="assets/hasil-potret.png" alt="" />
+                  </button>
+                  <button class="show-thumb" type="button" aria-label="Contoh 3: Serigala Bandana Merah"
+                    data-src="assets/hasil-serigala.png"
+                    data-alt="Serigala putih berbulu lebat memakai bandana merah di hutan hijau disinari cahaya pagi"
+                    data-title="Serigala Bandana Merah"
+                    data-model="seedream-5.5" data-modelname="Seedream 5.5" data-params="1:1 · 2K · PNG"
+                    data-prompt="Serigala putih berbulu lebat memakai bandana merah, berdiri di hutan hijau disinari cahaya pagi, fotorealistik, detail bulu tajam.">
+                    <img src="assets/hasil-serigala.png" alt="" />
+                  </button>
+                  <button class="show-thumb" type="button" aria-label="Contoh 4: Menara Kaca di Atas Awan"
+                    data-src="assets/hasil-menara.png"
+                    data-alt="Menara futuristik dari kaca cair transparan melayang di atas awan putih di bawah langit biru"
+                    data-title="Menara Kaca di Atas Awan"
+                    data-model="nano-banana-2.1" data-modelname="Nano Banana 2.1" data-params="1:1 · 2K · PNG"
+                    data-prompt="Menara futuristik dari kaca cair transparan melayang di atas awan putih, langit biru cerah, tetesan air dan refraksi pelangi.">
+                    <img src="assets/hasil-menara.png" alt="" />
+                  </button>
+                </div>
+                <button class="cta" id="usePromptBtn" type="button">Pakai Prompt Ini di Studio</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= CUPLIKAN FILM ================= -->
+      <section class="film">
+        <div class="wrap">
+          <div class="sec-head">
+            <h2>Cuplikan <span class="gold-text">film</span></h2>
+            <p>Film pendek kucing samurai plus trailer-trailer sinematik — klik thumbnail di daftar samping untuk memutar videonya di pemutar utama. Audio mati secara default; nyalakan atau matikan lewat ikon speaker di pojok pemutar.</p>
+          </div>
+          <div class="glass film-card">
+            <div class="film-layout">
+              <div class="film-main">
+                <figure>
+                  <video id="filmPlayer" src="assets/kucing-samurai.mp4" poster="assets/kucing-samurai-poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Film pendek Kucing Samurai versus Ninja: kucing oren bertopi caping berkatana melawan para ninja di ladang ilalang"></video>
+                  <button class="film-sound-btn" id="filmSoundBtn" type="button" aria-pressed="false" aria-label="Audio video: mati. Klik untuk menyalakan audio" title="Audio: mati">
+                    <svg id="filmSoundOffIcon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6.5 9H3v6h3.5L11 19V5Z" fill="currentColor" stroke="none"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></svg>
+                    <svg id="filmSoundOnIcon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><path d="M11 5 6.5 9H3v6h3.5L11 19V5Z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
+                  </button>
+                </figure>
+                <div class="cap">
+                  <div class="t" id="filmTitle">Kucing Samurai vs Ninja</div>
+                  <p class="desc" id="filmDesc">Seekor kucing oren bertopi caping dengan katana di punggung menerobos kepungan para ninja di ladang ilalang, lalu melompat ke perahu untuk kabur.</p>
+                  <div class="show-meta">
+                    <span class="model" id="filmBadge">Film Pendek</span>
+                    <span id="filmPlace">Ladang Ilalang</span>
+                    <span id="filmDur">16:9 · 30 detik</span>
+                  </div>
+                </div>
+              </div>
+              <div class="film-list" role="group" aria-label="Daftar video — klik untuk memutar">
+                <button class="film-thumb active" type="button" aria-label="Putar film pendek Kucing Samurai versus Ninja"
+                  data-src="assets/kucing-samurai.mp4"
+                  data-poster="assets/kucing-samurai-poster.jpg"
+                  data-title="Kucing Samurai vs Ninja"
+                  data-desc="Seekor kucing oren bertopi caping dengan katana di punggung menerobos kepungan para ninja di ladang ilalang, lalu melompat ke perahu untuk kabur."
+                  data-badge="Film Pendek" data-place="Ladang Ilalang" data-dur="16:9 · 30 detik"
+                  data-aria="Film pendek Kucing Samurai versus Ninja: kucing oren bertopi caping berkatana melawan para ninja di ladang ilalang">
+                  <span class="ft-media">
+                    <img src="assets/kucing-samurai-poster.jpg" alt="" />
+                    <span class="ft-play"><svg width="11" height="11" viewBox="0 0 12 12" fill="#ffffff" aria-hidden="true"><path d="M2.5 1.3v9.4c0 .8.9 1.3 1.6.9l7-4.7c.6-.4.6-1.4 0-1.8l-7-4.7c-.7-.4-1.6.1-1.6.9Z"/></svg></span>
+                  </span>
+                </button>
+                <button class="film-thumb" type="button" aria-label="Putar trailer Penjelajah Salju dan Golem Batu"
+                  data-src="assets/golem-salju.mp4"
+                  data-poster="assets/golem-salju-poster.jpg"
+                  data-title="Penjelajah Salju &amp; Golem Batu"
+                  data-desc="Penjelajah muda bersyal merah dan serigala mekaniknya berlutut di hadapan golem batu raksasa yang baru terbangun — inti dadanya menyala terang, matanya membuka."
+                  data-badge="Trailer" data-place="Pegunungan Salju" data-dur="16:9 · 30 detik"
+                  data-aria="Trailer sinematik: penjelajah bersyal merah dan serigala mekanik berhadapan dengan golem batu raksasa di pegunungan salju">
+                  <span class="ft-media">
+                    <img src="assets/golem-salju-poster.jpg" alt="" />
+                    <span class="ft-play"><svg width="11" height="11" viewBox="0 0 12 12" fill="#ffffff" aria-hidden="true"><path d="M2.5 1.3v9.4c0 .8.9 1.3 1.6.9l7-4.7c.6-.4.6-1.4 0-1.8l-7-4.7c-.7-.4-1.6.1-1.6.9Z"/></svg></span>
+                  </span>
+                </button>
+                <button class="film-thumb" type="button" aria-label="Putar trailer Gerbong Terakhir di Salju"
+                  data-src="assets/kereta-salju.mp4"
+                  data-poster="assets/kereta-salju-poster.jpg"
+                  data-title="Gerbong Terakhir di Salju"
+                  data-desc="Seorang pendaki berlari menembus badai salju menyusuri rel, menuju gerbong kereta terakhir yang terdampar di pegunungan."
+                  data-badge="Trailer" data-place="Rel Pegunungan Salju" data-dur="16:9 · 30 detik"
+                  data-aria="Trailer sinematik: pendaki berlari menembus badai salju menuju gerbong kereta yang terdampar di pegunungan">
+                  <span class="ft-media">
+                    <img src="assets/kereta-salju-poster.jpg" alt="" />
+                    <span class="ft-play"><svg width="11" height="11" viewBox="0 0 12 12" fill="#ffffff" aria-hidden="true"><path d="M2.5 1.3v9.4c0 .8.9 1.3 1.6.9l7-4.7c.6-.4.6-1.4 0-1.8l-7-4.7c-.7-.4-1.6.1-1.6.9Z"/></svg></span>
+                  </span>
+                </button>
+                <button class="film-thumb" type="button" aria-label="Putar trailer Kejar-kejaran di Jalan Raya"
+                  data-src="assets/kejar-mobil.mp4"
+                  data-poster="assets/kejar-mobil-poster.jpg"
+                  data-title="Kejar-kejaran di Jalan Raya"
+                  data-desc="Dua agen melaju kencang membelah jalan raya — sang pengemudi fokus penuh di balik kemudi, rekannya memantau pergerakan dari tablet."
+                  data-badge="Trailer" data-place="Jalan Raya Pesisir" data-dur="16:9 · 15 detik"
+                  data-aria="Trailer sinematik: dua agen melaju kencang dalam kejar-kejaran mobil di jalan raya">
+                  <span class="ft-media">
+                    <img src="assets/kejar-mobil-poster.jpg" alt="" />
+                    <span class="ft-play"><svg width="11" height="11" viewBox="0 0 12 12" fill="#ffffff" aria-hidden="true"><path d="M2.5 1.3v9.4c0 .8.9 1.3 1.6.9l7-4.7c.6-.4.6-1.4 0-1.8l-7-4.7c-.7-.4-1.6.1-1.6.9Z"/></svg></span>
+                  </span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+     </div><!-- /beranda -->
+
+      <!-- ================= PLAYGROUND IMAGE — STUDIO GENERATE GAMBAR ================= -->
+      <section id="pgimage" data-page="pgimage">
+        <div class="wrap">
+          <div class="sec-head">
+            <h2>Playground <span class="gold-text">Image</span></h2>
+            <p>Studio generate gambar dengan seluruh katalog model gambar dalam satu panel. Setiap model multifungsi — satu nama bisa melayani teks-ke-gambar, edit gambar, sampai multi-referensi — dan tidak ada nama model yang kembar.</p>
+          </div>
+          <div class="glass gen-panel">
+            <span class="gen-label">Model Gambar</span>
+            <div class="model-tools">
+              <input class="model-search" id="imSearch" type="search" placeholder="Cari model gambar…" aria-label="Cari model gambar" />
+              <span class="model-count" id="imCount"></span>
+            </div>
+            <div class="model-scroll">
+              <div class="model-grid" id="imModelGrid" role="group" aria-label="Pilih model gambar"></div>
+              <p class="model-empty" id="imEmpty" hidden>Tidak ada model yang cocok dengan pencarian itu.</p>
+            </div>
+
+            <div class="param-group">
+              <span class="gen-label">Mode</span>
+              <div class="segmented" id="imModeSeg" role="group" aria-label="Pilih mode generate gambar"></div>
+            </div>
+
+            <div class="gen-grid">
+              <div>
+                <div class="param-group">
+                  <label class="gen-label" for="imPrompt">Prompt</label>
+                  <textarea id="imPrompt" class="gen-prompt" placeholder="Deskripsikan gambar yang mau dibuat… mis. potret studio perempuan muda berlatar langit biru, cahaya matahari lembut, detail tajam."></textarea>
+                </div>
+                <div id="imRefs"></div>
+              </div>
+              <div>
+                <div class="params-grid" id="imParams"></div>
+              </div>
+            </div>
+
+            <div class="gen-actions">
+              <button class="btn btn-gold" id="imGenBtn" type="button">Generate Gambar</button>
+              <span class="copy-msg" id="imMsg" role="status"></span>
+            </div>
+
+            <div class="gen-summary" id="imSummary">
+              <span class="gen-label">Ringkasan Permintaan Generate</span>
+              <pre class="codebox" id="imOut" aria-label="Ringkasan permintaan generate gambar"></pre>
+              <div class="copy-row" style="margin-top:.8rem">
+                <button class="btn btn-glass btn-sm" id="imCopy" type="button">Salin Ringkasan</button>
+                <span class="copy-msg" id="imCopyMsg" role="status"></span>
+              </div>
+            </div>
+
+            <div class="gen-result" id="imResult" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PLAYGROUND VIDEO — STUDIO GENERATE VIDEO ================= -->
+      <section id="pgvideo" data-page="pgvideo">
+        <div class="wrap">
+          <div class="sec-head">
+            <h2>Playground <span class="gold-text">Video</span></h2>
+            <p>Studio generate video dengan seluruh katalog model video dalam satu panel. Setiap model multifungsi — teks-ke-video, gambar-ke-video, frame awal-akhir, referensi, sampai video-ke-video — dan tidak ada nama model yang kembar.</p>
+          </div>
+          <div class="glass gen-panel">
+            <span class="gen-label">Model Video</span>
+            <div class="model-tools">
+              <input class="model-search" id="vdSearch" type="search" placeholder="Cari model video…" aria-label="Cari model video" />
+              <span class="model-count" id="vdCount"></span>
+            </div>
+            <div class="model-scroll">
+              <div class="model-grid" id="vdModelGrid" role="group" aria-label="Pilih model video"></div>
+              <p class="model-empty" id="vdEmpty" hidden>Tidak ada model yang cocok dengan pencarian itu.</p>
+            </div>
+
+            <div class="param-group">
+              <span class="gen-label">Mode</span>
+              <div class="segmented" id="vdModeSeg" role="group" aria-label="Pilih mode generate video"></div>
+            </div>
+
+            <div class="gen-grid">
+              <div>
+                <div class="param-group">
+                  <label class="gen-label" for="vdPrompt">Prompt</label>
+                  <textarea id="vdPrompt" class="gen-prompt" placeholder="Deskripsikan adegan &amp; gerakannya… mis. kamera menyusur pelan ke depan, kucing oren berlari menembus ladang ilalang, cahaya sore keemasan."></textarea>
+                </div>
+                <div id="vdRefs"></div>
+              </div>
+              <div>
+                <div class="params-grid" id="vdParams"></div>
+              </div>
+            </div>
+
+            <div class="gen-actions">
+              <button class="btn btn-gold" id="vdGenBtn" type="button">Generate Video</button>
+              <span class="copy-msg" id="vdMsg" role="status"></span>
+            </div>
+
+            <div class="gen-summary" id="vdSummary">
+              <span class="gen-label">Ringkasan Permintaan Generate</span>
+              <pre class="codebox" id="vdOut" aria-label="Ringkasan permintaan generate video"></pre>
+              <div class="copy-row" style="margin-top:.8rem">
+                <button class="btn btn-glass btn-sm" id="vdCopy" type="button">Salin Ringkasan</button>
+                <span class="copy-msg" id="vdCopyMsg" role="status"></span>
+              </div>
+            </div>
+
+            <div class="gen-result" id="vdResult" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PLAYGROUND MOTION — STUDIO KLING MOTION ================= -->
+      <section id="pgmotion" data-page="pgmotion">
+        <div class="wrap">
+          <div class="sec-head">
+            <h2>Playground <span class="gold-text">Motion</span></h2>
+            <p>Studio motion control dengan seluruh model Kling Motion dalam satu panel. Unggah satu gambar karakter dan satu video gerakan referensi — karaktermu bergerak mengikuti gerakan di video itu, dari Kling Motion orisinal sampai generasi terbaru.</p>
+          </div>
+          <div class="glass gen-panel">
+            <span class="gen-label">Model Kling Motion</span>
+            <div class="model-tools">
+              <input class="model-search" id="moSearch" type="search" placeholder="Cari model Kling Motion…" aria-label="Cari model Kling Motion" />
+              <span class="model-count" id="moCount"></span>
+            </div>
+            <div class="model-scroll">
+              <div class="model-grid" id="moModelGrid" role="group" aria-label="Pilih model Kling Motion"></div>
+              <p class="model-empty" id="moEmpty" hidden>Tidak ada model yang cocok dengan pencarian itu.</p>
+            </div>
+
+            <div class="param-group">
+              <span class="gen-label">Mode</span>
+              <div class="segmented" id="moModeSeg" role="group" aria-label="Pilih mode motion control"></div>
+            </div>
+
+            <div class="gen-grid">
+              <div>
+                <div class="param-group">
+                  <label class="gen-label" for="moPrompt">Prompt</label>
+                  <textarea id="moPrompt" class="gen-prompt" placeholder="Deskripsikan adegannya… mis. karakter menari mengikuti gerakan video referensi, latar panggung konser, lampu warna-warni menyala bergantian."></textarea>
+                </div>
+                <div id="moRefs"></div>
+              </div>
+              <div>
+                <div class="params-grid" id="moParams"></div>
+              </div>
+            </div>
+
+            <div class="gen-actions">
+              <button class="btn btn-gold" id="moGenBtn" type="button">Generate Motion</button>
+              <span class="copy-msg" id="moMsg" role="status"></span>
+            </div>
+
+            <div class="gen-summary" id="moSummary">
+              <span class="gen-label">Ringkasan Permintaan Generate</span>
+              <pre class="codebox" id="moOut" aria-label="Ringkasan permintaan generate motion"></pre>
+              <div class="copy-row" style="margin-top:.8rem">
+                <button class="btn btn-glass btn-sm" id="moCopy" type="button">Salin Ringkasan</button>
+                <span class="copy-msg" id="moCopyMsg" role="status"></span>
+              </div>
+            </div>
+
+            <div class="gen-result" id="moResult" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= GALERI ================= -->
+      <section id="galeri" data-page="galeri">
+        <div class="wrap">
+          <div class="sec-head">
+            <h2>Galeri hasil <span class="gold-text">generate</span></h2>
+            <p>Kumpulan hasil generate dari Studio — gambar dan video — masing-masing dilabeli model dan parameter yang dipakai. Klik “Pakai Prompt Ini di Studio” pada kartu gambar untuk mencoba prompt yang sama, dan putar hasil videonya langsung di kartunya.</p>
+          </div>
+          <h3 class="gal-sub first">Hasil Gambar</h3>
+          <div class="gal-grid" id="galImgGrid">
+            <article class="glass gal-card">
+              <figure><img src="assets/helm-kaca.png" alt="Helm ranger berbahan kaca cair transparan dengan aksen emas dan visor hitam" style="aspect-ratio:1/1" /></figure>
+              <div class="cap">
+                <div class="t">Helm Kaca Cair</div>
+                <p class="prompt">Helm ranger berbahan kaca cair transparan dengan aksen emas, visor hitam glossy, foto produk studio di atas latar putih bersih.</p>
+                <div class="show-meta">
+                  <span class="model">Nano Banana 2.1</span>
+                  <span>1:1 · 2K · PNG</span>
+                </div>
+                <button class="btn btn-gold gal-use" type="button" data-model="nano-banana-2.1" data-prompt="Helm ranger berbahan kaca cair transparan dengan aksen emas, visor hitam glossy, foto produk studio di atas latar putih bersih.">Pakai Prompt Ini di Studio</button>
+              </div>
+            </article>
+            <article class="glass gal-card">
+              <figure><img src="assets/hasil-potret.png" alt="Potret studio perempuan muda bersweater rajut putih berlatar langit biru dan awan" style="aspect-ratio:1/1" /></figure>
+              <div class="cap">
+                <div class="t">Potret Langit Biru</div>
+                <p class="prompt">Potret studio perempuan muda bersweater rajut putih berlatar langit biru dan awan putih, cahaya matahari lembut, detail tajam.</p>
+                <div class="show-meta">
+                  <span class="model">Seedream 5.5</span>
+                  <span>1:1 · 2K · PNG</span>
+                </div>
+                <button class="btn btn-gold gal-use" type="button" data-model="seedream-5.5" data-prompt="Potret studio perempuan muda bersweater rajut putih berlatar langit biru dan awan putih, cahaya matahari lembut, detail tajam.">Pakai Prompt Ini di Studio</button>
+              </div>
+            </article>
+            <article class="glass gal-card">
+              <figure><img src="assets/hasil-serigala.png" alt="Serigala putih berbulu lebat memakai bandana merah di hutan hijau disinari cahaya pagi" style="aspect-ratio:1/1" /></figure>
+              <div class="cap">
+                <div class="t">Serigala Bandana Merah</div>
+                <p class="prompt">Serigala putih berbulu lebat memakai bandana merah, berdiri di hutan hijau disinari cahaya pagi, fotorealistik, detail bulu tajam.</p>
+                <div class="show-meta">
+                  <span class="model">Seedream 5.5</span>
+                  <span>1:1 · 2K · PNG</span>
+                </div>
+                <button class="btn btn-gold gal-use" type="button" data-model="seedream-5.5" data-prompt="Serigala putih berbulu lebat memakai bandana merah, berdiri di hutan hijau disinari cahaya pagi, fotorealistik, detail bulu tajam.">Pakai Prompt Ini di Studio</button>
+              </div>
+            </article>
+            <article class="glass gal-card">
+              <figure><img src="assets/hasil-menara.png" alt="Menara futuristik dari kaca cair transparan melayang di atas awan putih di bawah langit biru" style="aspect-ratio:1/1" /></figure>
+              <div class="cap">
+                <div class="t">Menara Kaca di Atas Awan</div>
+                <p class="prompt">Menara futuristik dari kaca cair transparan melayang di atas awan putih, langit biru cerah, tetesan air dan refraksi pelangi.</p>
+                <div class="show-meta">
+                  <span class="model">Nano Banana 2.1</span>
+                  <span>1:1 · 2K · PNG</span>
+                </div>
+                <button class="btn btn-gold gal-use" type="button" data-model="nano-banana-2.1" data-prompt="Menara futuristik dari kaca cair transparan melayang di atas awan putih, langit biru cerah, tetesan air dan refraksi pelangi.">Pakai Prompt Ini di Studio</button>
+              </div>
+            </article>
+          </div>
+          <h3 class="gal-sub">Hasil Video</h3>
+          <div class="gal-grid" id="galVidGrid">
+            <article class="glass gal-card">
+              <figure><video src="assets/kucing-samurai.mp4" poster="assets/kucing-samurai-poster.jpg" controls muted loop playsinline preload="metadata" aria-label="Film pendek Kucing Samurai versus Ninja: kucing oren bertopi caping berkatana melawan para ninja di ladang ilalang"></video></figure>
+              <div class="cap">
+                <div class="t">Kucing Samurai vs Ninja</div>
+                <p class="prompt">Seekor kucing oren bertopi caping dengan katana di punggung menerobos kepungan para ninja di ladang ilalang, lalu melompat ke perahu untuk kabur.</p>
+                <div class="show-meta">
+                  <span class="model">Film Pendek</span>
+                  <span>Ladang Ilalang</span>
+                  <span>16:9 · 30 detik</span>
+                </div>
+              </div>
+            </article>
+            <article class="glass gal-card">
+              <figure><video src="assets/golem-salju.mp4" poster="assets/golem-salju-poster.jpg" controls muted loop playsinline preload="metadata" aria-label="Trailer sinematik: penjelajah bersyal merah dan serigala mekanik berhadapan dengan golem batu raksasa di pegunungan salju"></video></figure>
+              <div class="cap">
+                <div class="t">Penjelajah Salju &amp; Golem Batu</div>
+                <p class="prompt">Penjelajah muda bersyal merah dan serigala mekaniknya berlutut di hadapan golem batu raksasa yang baru terbangun — inti dadanya menyala terang, matanya membuka.</p>
+                <div class="show-meta">
+                  <span class="model">Trailer</span>
+                  <span>Pegunungan Salju</span>
+                  <span>16:9 · 30 detik</span>
+                </div>
+              </div>
+            </article>
+            <article class="glass gal-card">
+              <figure><video src="assets/kereta-salju.mp4" poster="assets/kereta-salju-poster.jpg" controls muted loop playsinline preload="metadata" aria-label="Trailer sinematik: pendaki berlari menembus badai salju menuju gerbong kereta yang terdampar di pegunungan"></video></figure>
+              <div class="cap">
+                <div class="t">Gerbong Terakhir di Salju</div>
+                <p class="prompt">Seorang pendaki berlari menembus badai salju menyusuri rel, menuju gerbong kereta terakhir yang terdampar di pegunungan.</p>
+                <div class="show-meta">
+                  <span class="model">Trailer</span>
+                  <span>Rel Pegunungan Salju</span>
+                  <span>16:9 · 30 detik</span>
+                </div>
+              </div>
+            </article>
+            <article class="glass gal-card">
+              <figure><video src="assets/kejar-mobil.mp4" poster="assets/kejar-mobil-poster.jpg" controls muted loop playsinline preload="metadata" aria-label="Trailer sinematik: dua agen melaju kencang dalam kejar-kejaran mobil di jalan raya"></video></figure>
+              <div class="cap">
+                <div class="t">Kejar-kejaran di Jalan Raya</div>
+                <p class="prompt">Dua agen melaju kencang membelah jalan raya — sang pengemudi fokus penuh di balik kemudi, rekannya memantau pergerakan dari tablet.</p>
+                <div class="show-meta">
+                  <span class="model">Trailer</span>
+                  <span>Jalan Raya Pesisir</span>
+                  <span>16:9 · 15 detik</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <div class="glass foot">
+          <span class="l">RangerSagasix — Liquid Glass</span>
+          <span class="r">Gambar, video &amp; motion — semua lahir dari satu prompt.</span>
+        </div>
+      </div>
+    </footer>
+
+    <div id="loginGate" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+      <form class="glass login-card" id="loginForm">
+        <h3 id="loginTitle">Masuk ke RangerSagasix</h3>
+        <p>Situs ini dikunci password. Masukkan password untuk mulai generate.</p>
+        <input class="login-input" id="loginUser" type="text" value="rangersagasix" autocomplete="username" aria-label="Username" />
+        <input class="login-input" id="loginPass" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password" />
+        <p id="loginError" role="alert"></p>
+        <button class="btn btn-gold" type="submit" style="width:100%">Masuk</button>
+      </form>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+        var root = document.documentElement;
+
+        /* ---------- theme toggle ---------- */
+        var themeBtn = document.getElementById("themeBtn");
+        var iconSun = document.getElementById("themeIconSun");
+        var iconMoon = document.getElementById("themeIconMoon");
+        function isDark() {
+          var t = root.getAttribute("data-theme");
+          if (t) return t === "dark";
+          return window.matchMedia("(prefers-color-scheme: dark)").matches;
+        }
+        function paintThemeIcon() {
+          var d = isDark();
+          iconSun.style.display = d ? "none" : "";
+          iconMoon.style.display = d ? "" : "none";
+        }
+        themeBtn.addEventListener("click", function () {
+          root.setAttribute("data-theme", isDark() ? "light" : "dark");
+          paintThemeIcon();
+        });
+        paintThemeIcon();
+
+        /* ---------- hero tilt ---------- */
+        var card = document.getElementById("tiltCard");
+        var fine = window.matchMedia("(pointer: fine)").matches;
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (card && fine && !reduced) {
+          var stage = card.parentElement;
+          stage.addEventListener("pointermove", function (e) {
+            var r = card.getBoundingClientRect();
+            var x = (e.clientX - r.left) / r.width - 0.5;
+            var y = (e.clientY - r.top) / r.height - 0.5;
+            card.style.transform = "rotateY(" + (x * 7).toFixed(2) + "deg) rotateX(" + (-y * 7).toFixed(2) + "deg)";
+          });
+          stage.addEventListener("pointerleave", function () {
+            card.style.transform = "";
+          });
+        }
+
+        /* ---------- copy helpers ---------- */
+        function copyText(text, msgEl, doneText) {
+          function done() {
+            msgEl.textContent = doneText;
+            setTimeout(function () { msgEl.textContent = ""; }, 2200);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+          } else { fallback(); }
+          function fallback() {
+            var ta = document.createElement("textarea");
+            ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+            document.body.appendChild(ta); ta.select();
+            try { document.execCommand("copy"); done(); } catch (e) { msgEl.textContent = "Gagal menyalin — salin manual dari kotak kode."; }
+            document.body.removeChild(ta);
+          }
+        }
+        /* ---------- tabs halaman ---------- */
+        var pageNames = ["beranda", "pgimage", "pgvideo", "pgmotion", "galeri"];
+        function showPage(name, updateHash) {
+          if (pageNames.indexOf(name) === -1) name = "beranda";
+          root.classList.add("tabs-on");
+          document.querySelectorAll("[data-page]").forEach(function (p) {
+            p.classList.toggle("active", p.getAttribute("data-page") === name);
+          });
+          document.querySelectorAll("[data-tab]").forEach(function (t) {
+            var on = t.getAttribute("data-tab") === name;
+            t.classList.toggle("active", on);
+            if (on) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current");
+          });
+          if (updateHash) { try { history.replaceState(null, "", "#" + name); } catch (e) {} }
+          window.scrollTo(0, 0);
+        }
+        document.querySelectorAll("[data-tab]").forEach(function (t) {
+          t.addEventListener("click", function (e) {
+            e.preventDefault();
+            showPage(t.getAttribute("data-tab"), true);
+          });
+        });
+        document.querySelectorAll("[data-goto]").forEach(function (t) {
+          t.addEventListener("click", function (e) {
+            e.preventDefault();
+            showPage(t.getAttribute("data-goto"), true);
+          });
+        });
+        /* "Pakai Prompt Ini di Studio": langsung ke tab Playground Image */
+        function gotoGenerate() {
+          showPage("pgimage", true);
+        }
+        var startHash = (location.hash || "").replace("#", "");
+        showPage(startHash === "generate" || startHash === "playground" ? "pgimage" : startHash, false);
+
+        /* ---------- katalog model Studio ----------
+           Seluruh model gambar & video dikumpulkan dari panduan model
+           resmi — setiap nama unik (tanpa kembar) dan multifungsi:
+           satu model bisa melayani beberapa mode sekaligus. */
+        function chips(key, label, options, def, unit) {
+          return { key: key, label: label, type: "chips", options: options, def: def, unit: unit || "" };
+        }
+        function sw(key, label, desc) {
+          return { key: key, label: label, type: "switch", desc: desc };
+        }
+        function imgStd() {
+          return [
+            chips("aspect_ratio", "Rasio Aspek", ["1:1", "3:4", "4:3", "16:9", "9:16", "2:3", "3:2", "21:9"], "1:1"),
+            chips("resolution", "Resolusi", ["1K", "2K", "4K"], "2K"),
+            chips("num_images", "Jumlah Gambar", ["1", "2", "3", "4"], "1"),
+            chips("output_format", "Format Output", ["png", "jpeg", "webp"], "png")
+          ];
+        }
+        function imgBasic() {
+          return [
+            chips("aspect_ratio", "Rasio Aspek", ["1:1", "3:4", "4:3", "16:9", "9:16"], "1:1"),
+            chips("resolution", "Resolusi", ["1K", "2K"], "2K"),
+            chips("num_images", "Jumlah Gambar", ["1", "2", "3", "4"], "1"),
+            chips("output_format", "Format Output", ["png", "jpeg"], "png")
+          ];
+        }
+        function imgEdit() {
+          return [
+            chips("aspect_ratio", "Rasio Aspek", ["1:1", "3:4", "4:3", "16:9", "9:16"], "1:1"),
+            chips("resolution", "Resolusi", ["1K", "2K"], "2K"),
+            chips("num_images", "Jumlah Gambar", ["1", "2", "3", "4"], "1"),
+            chips("output_format", "Format Output", ["png", "jpeg"], "png")
+          ];
+        }
+        function imgVector() {
+          return [
+            chips("aspect_ratio", "Rasio Aspek", ["1:1", "3:4", "4:3", "16:9", "9:16"], "1:1"),
+            chips("resolution", "Resolusi", ["1K", "2K"], "2K"),
+            chips("num_images", "Jumlah Gambar", ["1", "2", "3", "4"], "1"),
+            chips("output_format", "Format Output", ["svg", "png"], "svg")
+          ];
+        }
+        function imgUpscale() {
+          return [
+            chips("scale", "Faktor Skala", ["2x", "4x", "8x"], "2x"),
+            chips("output_format", "Format Output", ["png", "jpeg"], "png"),
+            sw("enhance", "Perjelas Detail", "Tajamkan detail dan bersihkan noise saat memperbesar gambar.")
+          ];
+        }
+        function im(name, base, desc, modes, tpl, refMax, params) {
+          return { name: name, base: base, desc: desc, modes: modes.split(" "), tpl: tpl || "std", refMax: refMax || 5, params: params || null };
+        }
+        var IMG_CATALOG = [
+          im("Nano Banana 2.1", "nano-banana-2.1", "Cepat & fleksibel — jago mengedit gambar, merender teks, dan punya pilihan rasio paling lengkap sampai 21:9.", "t2i i2i is2i", "custom", 5, [
+            chips("aspect_ratio", "Rasio Aspek", ["1:1", "2:3", "3:2", "3:4", "4:3", "4:5", "5:4", "9:16", "16:9", "21:9"], "1:1"),
+            chips("resolution", "Resolusi", ["1K", "2K", "4K"], "2K"),
+            chips("num_images", "Jumlah Gambar", ["1", "2", "3", "4"], "1"),
+            chips("output_format", "Format Output", ["png", "jpeg", "webp"], "png"),
+            sw("image_search", "Image Search", "Pakai pencarian gambar Google sebagai referensi visual tambahan.")
+          ]),
+          im("Seedream 5.5", "seedream-5.5", "Detail tinggi dan wajah paling setia ke referensi — dilengkapi opsi background transparan.", "t2i i2i is2i", "custom", 5, [
+            chips("aspect_ratio", "Rasio Aspek", ["1:1", "3:4", "4:3", "16:9", "9:16", "2:3", "3:2", "21:9"], "1:1"),
+            chips("size", "Ukuran", ["1K", "2K", "4K"], "2K"),
+            chips("num_images", "Jumlah Gambar", ["1", "2", "3", "4"], "1"),
+            chips("output_format", "Format Output", ["png", "jpeg"], "png"),
+            sw("transparent_background", "Background Transparan", "Hasilkan gambar tanpa latar belakang (format PNG).")
+          ]),
+          im("GPT Image 2.5 Flare", "gpt-image-2-5-flare", "Model gambar bawaan andalan — serbaguna untuk generate, edit, dan multi-referensi.", "t2i i2i is2i", "std"),
+          im("GPT Image 2.5 Sunburst", "gpt-image-2-5-sunburst", "Varian Sunburst dari GPT Image 2.5 — rasa visual berbeda untuk generate & edit.", "t2i i2i is2i", "std"),
+          im("GPT Image 2", "gpt-image-2", "Generasi GPT Image sebelumnya — kuat di prompt kompleks dan teks dalam gambar.", "t2i i2i", "std"),
+          im("GPT Image 1.5", "gpt-image-1-5", "GPT Image versi ringan — generate & edit serba bisa.", "t2i i2i", "std"),
+          im("Nano Banana Pro", "nano-banana-pro", "Versi pro Nano Banana — sanggup menelan sampai 14 gambar referensi sekaligus.", "t2i i2i is2i", "std", 14),
+          im("Nano Banana 2", "nano-banana-2", "Generasi kedua Nano Banana — generate & edit multi-referensi.", "t2i i2i is2i", "std"),
+          im("Nano Banana", "nano-banana", "Nano Banana pertama (Gemini 2.5 Flash Image) — edit gambar conversational yang cepat.", "t2i i2i is2i", "std"),
+          im("Gemini 2.0 Flash", "gemini-2-0-flash", "Generate & edit gambar plus inpainting dari keluarga Gemini.", "t2i i2i", "basic"),
+          im("Imagen 4", "imagen-4", "Model teks-ke-gambar Google — fotorealisme & tipografi rapi.", "t2i", "basic"),
+          im("Imagen 3", "imagen-3", "Generasi Imagen sebelumnya — teks-ke-gambar klasik.", "t2i", "basic"),
+          im("FLUX 3 Image", "flux-3-image", "FLUX generasi terbaru — generate, edit, dan multi-referensi dalam satu model.", "t2i i2i is2i", "std"),
+          im("FLUX 3 Image Klein", "flux-3-image-klein", "Varian Klein yang ringkas — khusus teks-ke-gambar.", "t2i", "basic"),
+          im("FLUX 2", "flux-2", "FLUX 2 standar — generate & edit seimbang.", "t2i i2i", "std"),
+          im("FLUX 2 Pro", "flux-2-pro", "Kualitas pro dari keluarga FLUX 2.", "t2i i2i", "std"),
+          im("FLUX 2 Max", "flux-2-max", "Varian Max — kualitas tertinggi keluarga FLUX 2.", "t2i i2i", "std"),
+          im("FLUX 2 Flex", "flux-2-flex", "Varian Flex — fleksibel untuk generate & edit cepat.", "t2i i2i", "std"),
+          im("FLUX 2 Klein 4B", "flux-2-klein-4b", "Paling hemat di katalog — teks-ke-gambar super cepat.", "t2i", "basic"),
+          im("FLUX Kontext", "flux-kontext", "Spesialis edit gambar — ubah gambar yang ada lewat prompt.", "i2i", "edit"),
+          im("FLUX Kontext Max", "flux-kontext-max", "Edit gambar versi Max — presisi tertinggi keluarga Kontext.", "i2i", "edit"),
+          im("FLUX Redux", "flux-redux", "Bikin variasi dari gambar yang sudah ada.", "i2i", "edit"),
+          im("FLUX Dev", "flux-dev", "Build terbuka FLUX — teks-ke-gambar untuk eksplorasi.", "t2i", "basic"),
+          im("FLUX 1.1 Pro", "flux-1-1-pro", "FLUX pro generasi 1.1 — teks-ke-gambar andalan lama.", "t2i", "basic"),
+          im("Ideogram 4.5", "ideogram-4-5", "Jagoan teks & poster — generate, edit, dan multi-referensi.", "t2i i2i is2i", "std"),
+          im("Ideogram 4.5 Precise Edit", "ideogram-4-5-precise-edit", "Edit presisi titik-ke-titik dari Ideogram 4.5.", "i2i", "edit"),
+          im("Ideogram 4.0", "ideogram-4-0", "Ideogram 4.0 — teks-ke-gambar dengan tipografi kuat.", "t2i", "basic"),
+          im("Ideogram 3.0", "ideogram-3-0", "Ideogram 3.0 — teks-ke-gambar generasi sebelumnya.", "t2i", "basic"),
+          im("Ideogram Character", "ideogram-character", "Jaga konsistensi karakter dari gambar referensi.", "i2i", "edit"),
+          im("Recraft V4.1", "recraft-v4-1", "Raster serbaguna dengan kontrol gaya khas Recraft.", "t2i", "basic"),
+          im("Recraft V4.1 Flash", "recraft-v4-1-flash", "Varian Flash — teks-ke-gambar Recraft paling ngebut.", "t2i", "basic"),
+          im("Recraft V4.1 Pro", "recraft-v4-1-pro", "Resolusi cetak — Recraft V4.1 kelas pro.", "t2i", "basic"),
+          im("Recraft V4.1 Vector", "recraft-v4-1-vector", "Hasil vektor SVG — pas untuk logo & ilustrasi skalabel.", "t2i", "vector"),
+          im("Recraft V4.1 Pro Vector", "recraft-v4-1-pro-vector", "Vektor SVG kelas pro, resolusi cetak.", "t2i", "vector"),
+          im("Recraft V4", "recraft-v4", "Recraft V4 raster standar.", "t2i", "basic"),
+          im("Recraft V4 Styles", "recraft-v4-styles", "Recraft V4 dengan kontrol gaya ekstra.", "t2i", "basic"),
+          im("Recraft V4 Pro", "recraft-v4-pro", "Recraft V4 kelas pro, resolusi cetak.", "t2i", "basic"),
+          im("Recraft V4 Vector", "recraft-v4-vector", "Recraft V4 versi vektor SVG.", "t2i", "vector"),
+          im("Recraft V4 Pro Vector", "recraft-v4-pro-vector", "Recraft V4 Pro versi vektor SVG.", "t2i", "vector"),
+          im("Recraft V4 Styles Vector", "recraft-v4-styles-vector", "Kontrol gaya Recraft dalam format vektor SVG.", "t2i", "vector"),
+          im("Recraft V4 Styles Pro", "recraft-v4-styles-pro", "Styles kelas pro — raster resolusi cetak.", "t2i", "basic"),
+          im("Recraft V4 Styles Pro Vector", "recraft-v4-styles-pro-vector", "Styles Pro dalam format vektor SVG.", "t2i", "vector"),
+          im("Recraft V3", "recraft-v3", "Recraft generasi V3 — teks-ke-gambar raster.", "t2i", "basic"),
+          im("Seedream 5 Pro", "seedream-5-pro", "Seedream kelas pro — generate, edit, dan multi-referensi.", "t2i i2i is2i", "std"),
+          im("Seedream 5.0 Lite", "seedream-5-0-lite", "Seedream ringan — teks-ke-gambar cepat.", "t2i", "basic"),
+          im("Seedream 4.5", "seedream-4-5", "Seedream 4.5 — generate & edit detail tinggi.", "t2i i2i", "std"),
+          im("Seedream 4.0", "seedream-4-0", "Seedream 4.0 — generate, edit & inpainting.", "t2i i2i", "std"),
+          im("Seedream 3.0", "seedream-3-0", "Seedream 3.0 — teks-ke-gambar generasi awal.", "t2i", "basic"),
+          im("Krea 3", "krea-3", "Krea terbaru — generate, edit, dan multi-referensi.", "t2i i2i is2i", "std"),
+          im("Krea 2 Large", "krea-2-large", "Krea 2 ukuran Large — teks-ke-gambar kualitas tinggi.", "t2i", "basic"),
+          im("Krea 2 Turbo LORA", "krea-2-turbo-lora", "Krea 2 Turbo dengan dukungan LoRA.", "t2i", "basic"),
+          im("Krea 2 References Large", "krea-2-references-large", "Generate dari satu atau beberapa gambar referensi (Large).", "i2i", "edit"),
+          im("Krea 2 References Medium", "krea-2-references-medium", "Generate dari gambar referensi (Medium).", "i2i", "edit"),
+          im("Qwen Image 3.0 Pro", "qwen-image-3-0-pro", "Qwen Image kelas pro — teks-ke-gambar detail.", "t2i", "basic"),
+          im("Qwen Image", "qwen-image", "Qwen Image generasi awal — teks-ke-gambar.", "t2i", "basic"),
+          im("Grok Imagine", "grok-imagine", "Model gambar xAI — teks-ke-gambar (juga bisa video).", "t2i", "basic"),
+          im("Riverflow", "riverflow", "Teks-ke-gambar serbaguna.", "t2i", "basic"),
+          im("Uni-1", "uni-1", "Teks-ke-gambar serbaguna.", "t2i", "basic"),
+          im("Wan 2.2", "wan-2-2", "Build gambar dari keluarga Wan — teks-ke-gambar.", "t2i", "basic"),
+          im("Z-Image Turbo", "z-image-turbo", "Teks-ke-gambar super cepat.", "t2i", "basic"),
+          im("Stable Diffusion 3.5", "stable-diffusion-3-5", "Klasik open — teks-ke-gambar fleksibel.", "t2i", "basic"),
+          im("Luma Photon", "luma-photon", "Teks-ke-gambar dari Luma.", "t2i", "basic"),
+          im("Kling O1", "kling-o1", "Edit gambar presisi dari keluarga Kling O1.", "i2i", "edit"),
+          im("MiniMax Image-01", "minimax-image-01", "Model gambar MiniMax — teks-ke-gambar.", "t2i", "basic"),
+          im("Magnific", "magnific", "Upscaler & enhancer — perbesar gambar sambil menajamkan detail.", "upscale", "upscaleTpl"),
+          im("Topaz", "topaz", "Enhancement foto — upscale, de-noise & de-blur.", "upscale", "upscaleTpl")
+        ];
+        function imgParamsFor(model) {
+          if (model.params) return model.params;
+          if (model.tpl === "basic") return imgBasic();
+          if (model.tpl === "edit") return imgEdit();
+          if (model.tpl === "vector") return imgVector();
+          if (model.tpl === "upscaleTpl") return imgUpscale();
+          return imgStd();
+        }
+        function vd(name, base, desc, modes, ratios, durs, durDef, ress, resDef, extra, refMax) {
+          var p = [
+            chips("aspect_ratio", "Rasio Aspek", ratios, ratios[0]),
+            chips("duration", "Durasi", durs.map(String), String(durDef), " dtk"),
+            chips("resolution", "Resolusi", ress, resDef || ress[0])
+          ];
+          if (extra) p = p.concat(extra);
+          return { name: name, base: base, desc: desc, modes: modes.split(" "), refMax: refMax || 5, params: p };
+        }
+        var VID_RATIOS = ["16:9", "9:16", "1:1"];
+        var VID_CATALOG = [
+          vd("Seedance 2.5", "seedance-2-5", "Take panjang sampai 30 detik dengan audio menyatu — sanggup menelan referensi gambar, video & audio dalam jumlah besar.", "t2v i2v r2v a2v", ["auto", "16:9", "9:16", "1:1", "4:3", "3:4", "21:9"], [4, 5, 8, 10, 15, 20, 30], 5, ["480p", "720p", "1080p"], "720p", null, 30),
+          vd("Kling 3.0 Pro", "kling-v3-pro", "Dialog multibahasa & adegan multi-shot sampai 6 shot — plus mode frame awal-akhir untuk transisi.", "t2v i2v f2v", VID_RATIOS, [3, 5, 10, 15], 5, ["1080p", "4K"], "1080p"),
+          vd("Veo 3.1", "veo3.1", "Shot pendek super poles dengan audio bawaan, kontrol frame awal-akhir & sampai 3 gambar referensi.", "t2v i2v f2v r2v", ["16:9", "9:16"], [4, 6, 8], 8, ["720p", "1080p", "4K"], "720p", null, 3),
+          vd("Veo 3.1 Fast", "veo3.1-fast", "Veo 3.1 versi ngebut — hasil lebih cepat, kualitas tetap kelas Veo.", "t2v i2v f2v r2v", ["16:9", "9:16"], [4, 6, 8], 8, ["720p", "1080p", "4K"], "720p", null, 3),
+          vd("Veo 3.1 Lite", "veo-3-1-lite", "Veo 3.1 paling hemat — pas untuk draft & uji gerak cepat.", "t2v i2v f2v", ["16:9", "9:16"], [4, 6, 8], 8, ["720p"], "720p"),
+          vd("MiniMax H3 Max", "minimax-h3-max", "Paling hemat & cepat — iklan & e-commerce, teks/logo terbaca, audio stereo bawaan, enam bentuk input.", "t2v i2v f2v r2v v2v a2v", VID_RATIOS, [5, 10, 15], 5, ["480p", "768p", "1080p"], "768p"),
+          vd("Gemini Omni 1.2 Flash", "gemini-omni-1-2-flash", "Serba bisa untuk edit & poles klip pendek — teks, gambar, video & referensi.", "t2v i2v v2v r2v", ["16:9", "9:16"], [4, 6, 8, 10], 8, ["720p", "1080p"], "720p"),
+          vd("FLUX 3", "flux-3", "Video bergaya & tipografis sampai 20 detik, dengan audio yang bisa dibuat sekalian.", "t2v i2v v2v f2v", VID_RATIOS, [5, 10, 15, 20], 5, ["720p", "1080p"], "720p", [sw("generate_audio", "Buat Audio Sekalian", "Hasilkan trek audio menyatu dengan videonya.")]),
+          vd("WAN 3.0", "wan-3-0", "Teks-ke-video cerita panjang sampai 30 detik dengan audio bawaan.", "t2v", VID_RATIOS, [5, 10, 15, 30], 5, ["720p", "1080p"], "720p"),
+          vd("WAN 3.0 Prime", "wan-3-0-prime", "Varian Prime — render lebih cepat dari WAN 3.0.", "t2v", VID_RATIOS, [5, 10, 15, 30], 5, ["720p", "1080p"], "720p"),
+          vd("Seedance 2.0", "seedance-2-0", "Seedance generasi 2.0 — teks & gambar ke video.", "t2v i2v", VID_RATIOS, [5, 10], 5, ["720p", "1080p"], "720p"),
+          vd("Seedance 1.5 Pro", "seedance-1-5-pro", "Seedance 1.5 kelas Pro.", "t2v i2v", VID_RATIOS, [5, 10, 12], 5, ["720p", "1080p"], "720p"),
+          vd("Seedance 1.0 Pro", "seedance-1-0-pro", "Seedance 1.0 kelas Pro — generasi awal yang tetap tersedia.", "t2v i2v", VID_RATIOS, [5, 10], 5, ["720p", "1080p"], "720p"),
+          vd("Kling 2.6 Pro", "kling-2-6-pro", "Kling 2.6 kelas Pro — gerakan manusia fotorealistik.", "t2v i2v", VID_RATIOS, [5, 10], 5, ["1080p"], "1080p"),
+          vd("Kling 2.5 Turbo Pro", "kling-2-5-turbo-pro", "Kling 2.5 versi Turbo Pro — cepat di tier pro.", "t2v i2v", VID_RATIOS, [5, 10], 5, ["1080p"], "1080p"),
+          vd("Kling 2.1 Master", "kling-2-1-master", "Kling 2.1 kelas Master — kualitas sinematik.", "t2v i2v", VID_RATIOS, [5, 10], 5, ["1080p"], "1080p"),
+          vd("Kling O1", "kling-o1", "Kling O1 versi video — teks & gambar ke video.", "t2v i2v", VID_RATIOS, [5, 10], 5, ["1080p"], "1080p"),
+          vd("Kling O3", "kling-o3", "Kling O3 — generasi O-series terbaru untuk video.", "t2v i2v", VID_RATIOS, [5, 10], 5, ["1080p"], "1080p"),
+          vd("Kling Motion", "kling-motion", "Motion control — gerakkan karakter mengikuti video gerakan referensi.", "mc", ["16:9", "9:16"], [5, 10], 5, ["720p", "1080p"], "720p"),
+          vd("Veo 3", "veo-3", "Veo 3 — audio bawaan & shot sinematik 8 detik.", "t2v i2v", ["16:9", "9:16"], [8], 8, ["720p", "1080p"], "720p"),
+          vd("Veo 2", "veo-2", "Veo generasi 2 — teks & gambar ke video.", "t2v i2v", ["16:9", "9:16"], [5, 8], 5, ["720p"], "720p"),
+          vd("Sora 2 Pro", "sora-2-pro", "Realisme tinggi & gerak fisik yang masuk akal — kelas Pro.", "t2v i2v", ["16:9", "9:16"], [10, 15, 25], 10, ["720p", "1080p"], "720p"),
+          vd("MiniMax Hailuo", "minimax-hailuo", "Hailuo dari MiniMax — teks & gambar ke video serbaguna.", "t2v i2v", VID_RATIOS, [6, 10], 6, ["720p", "1080p"], "720p"),
+          vd("WAN 2.6", "wan-2-6", "WAN 2.6 — teks & gambar ke video serbaguna.", "t2v i2v", VID_RATIOS, [5, 10], 5, ["720p", "1080p"], "720p"),
+          vd("Runway Gen-4.5", "runway-gen-4-5", "Kontrol kamera & arahan shot kelas sutradara.", "t2v i2v", VID_RATIOS, [5, 10], 5, ["720p", "1080p"], "720p"),
+          vd("Luma Ray 3.2", "luma-ray-3-2", "Ray terbaru dari Luma — gerak cepat & bergaya.", "t2v i2v", VID_RATIOS, [5, 10], 5, ["720p", "1080p"], "720p"),
+          vd("Luma Ray 2", "luma-ray-2", "Ray 2 — generate video cepat & stylized.", "t2v i2v", VID_RATIOS, [5, 9], 5, ["720p"], "720p"),
+          vd("LTX-2 Pro", "ltx-2-pro", "Iterasi super cepat untuk draft gerak.", "t2v i2v", VID_RATIOS, [6, 8, 10], 6, ["1080p", "4K"], "1080p"),
+          vd("Pika", "pika", "Klip pendek bergaya dengan efek-efek khas untuk sosial media.", "t2v i2v", VID_RATIOS, [5, 10], 5, ["720p", "1080p"], "720p"),
+          vd("Grok Imagine", "grok-imagine", "Model video xAI — teks & gambar ke video.", "t2v i2v", VID_RATIOS, [6, 10], 6, ["720p"], "720p"),
+          vd("HeyGen Video 1.0", "heygen-video-1-0", "Video avatar & presentasi dari teks.", "t2v", ["16:9", "9:16"], [5, 10], 5, ["720p", "1080p"], "720p"),
+          vd("Hunyuan", "hunyuan", "Model video Tencent — teks & gambar ke video serbaguna.", "t2v i2v", VID_RATIOS, [5], 5, ["720p"], "720p"),
+          vd("Marey", "marey", "Model video Moonvalley berorientasi filmmaking.", "t2v i2v", VID_RATIOS, [5, 10], 5, ["1080p"], "1080p")
+        ];
+
+        /* ---------- katalog Kling Motion (Playground Motion) ----------
+           Seluruh model Kling Motion: satu gambar karakter digerakkan
+           mengikuti video gerakan referensi (mode Motion Control). */
+        function mo(name, base, desc, ress, resDef) {
+          return {
+            name: name, base: base, desc: desc, modes: ["mc"], refMax: 1,
+            params: [
+              chips("character_orientation", "Orientasi Karakter", ["Ikuti Video Gerakan", "Ikuti Gambar Karakter"], "Ikuti Video Gerakan"),
+              chips("resolution", "Resolusi", ress, resDef || ress[0]),
+              sw("keep_audio", "Pertahankan Audio Asli", "Pakai audio dari video gerakan referensi pada hasil akhirnya.")
+            ]
+          };
+        }
+        var MOTION_CATALOG = [
+          mo("Kling 3.0 Motion Control", "kling-3-0-motion", "Motion control generasi 3.0 — transfer gerakan paling presisi, sanggup adegan multi-shot dengan kualitas sampai 4K.", ["1080p", "4K"], "1080p"),
+          mo("Kling 2.6 Motion Control", "kling-2-6-motion", "Andalan motion control keluarga Kling — pelacakan tubuh & tangan detail, karakter bergerak persis mengikuti video referensi.", ["720p", "1080p"], "720p"),
+          mo("Kling 2.5 Motion Control", "kling-2-5-motion", "Motion control generasi 2.5 — gerakan tari & aksi yang luwes mengikuti referensi.", ["720p", "1080p"], "720p"),
+          mo("Kling 2.1 Motion Control", "kling-2-1-motion", "Motion control kelas Master — kualitas sinematik untuk transfer gerakan karakter.", ["1080p"], "1080p"),
+          mo("Kling O1 Motion Control", "kling-o1-motion", "Motion control dari keluarga O-series — presisi gerak dengan wajah karakter yang tetap konsisten.", ["1080p"], "1080p"),
+          mo("Kling Motion", "kling-motion", "Kling Motion orisinal — cikal bakal motion control: satu gambar karakter + satu video gerakan jadi satu klip bergerak.", ["720p", "1080p"], "720p")
+        ];
+
+        /* ---------- definisi mode (multifungsi per model) ---------- */
+        var IMG_MODES = {
+          t2i: { label: "Teks → Gambar", badge: "T2I", refs: [] },
+          i2i: { label: "Gambar → Gambar", badge: "I2I", refs: [{ kind: "image", key: "reference_images", label: "Gambar Referensi", maxRef: true, min: 1 }] },
+          is2i: { label: "Multi-Gambar → Gambar", badge: "IS2I", refs: [{ kind: "image", key: "reference_images", label: "Gambar Referensi", maxRef: true, min: 1 }] },
+          upscale: { label: "Upscale", badge: "UPSCALE", refs: [{ kind: "image", key: "source_image", label: "Gambar Sumber", max: 1, min: 1 }] }
+        };
+        var VID_MODES = {
+          t2v: { label: "Teks → Video", badge: "T2V", refs: [] },
+          i2v: { label: "Gambar → Video", badge: "I2V", refs: [{ kind: "image", key: "image", label: "Gambar Awal", max: 1, min: 1 }] },
+          f2v: { label: "Frame Awal → Akhir", badge: "F2V", refs: [{ kind: "image", key: "first_last_frames", label: "Frame Awal & Akhir", max: 2, min: 2 }] },
+          r2v: { label: "Referensi → Video", badge: "R2V", refs: [{ kind: "image", key: "reference_images", label: "Gambar Referensi", maxRef: true, min: 1 }] },
+          v2v: { label: "Video → Video", badge: "V2V", refs: [{ kind: "video", key: "source_video", label: "Video Sumber", max: 1, min: 1 }] },
+          a2v: { label: "Audio → Video", badge: "A2V", refs: [{ kind: "audio", key: "audio", label: "Audio Penggerak", max: 1, min: 1 }] },
+          mc: { label: "Motion Control", badge: "MOTION", refs: [
+            { kind: "image", key: "character_image", label: "Gambar Karakter", max: 1, min: 1 },
+            { kind: "video", key: "motion_video", label: "Video Gerakan", max: 1, min: 1 }
+          ] }
+        };
+        var KIND_WORD = { image: "gambar", video: "video", audio: "audio" };
+        var KIND_ACCEPT = { image: "image/*", video: "video/*", audio: "audio/*" };
+
+        /* ---------- sambungan backend generate beneran ----------
+           Generate dikirim ke /api/generate, referensi diunggah lewat
+           /api/upload-init -> storage -> /api/upload-complete (cadangan:
+           /api/upload base64), status dipantau lewat /api/runs/<id>,
+           dan hasil jadi masuk ke panel Studio + halaman Galeri. */
+        function showLoginGate() {
+          var g = document.getElementById("loginGate");
+          if (g) g.classList.add("show");
+        }
+        function hideLoginGate() {
+          var g = document.getElementById("loginGate");
+          if (g) g.classList.remove("show");
+        }
+        async function api(path, opts) {
+          opts = opts || {};
+          var res;
+          try {
+            res = await fetch(path, {
+              method: opts.method || "GET",
+              headers: { "Content-Type": "application/json" },
+              body: opts.body
+            });
+          } catch (e) {
+            throw new Error("Tidak bisa menghubungi server. Pastikan situs dibuka dari alamat resminya, bukan file lokal.");
+          }
+          var data = null;
+          try { data = await res.json(); } catch (e) { data = null; }
+          if (res.status === 401) {
+            showLoginGate();
+            throw new Error("Perlu login dulu.");
+          }
+          if (!res.ok || !data || data.ok === false) {
+            var m = data && data.error ? (data.error.message || data.error) : "Permintaan gagal (" + res.status + ").";
+            throw new Error(typeof m === "string" ? m : "Permintaan gagal.");
+          }
+          return data;
+        }
+        async function uploadRefFile(file) {
+          var ct = file.type || "application/octet-stream";
+          try {
+            // Jalur utama: unggah LANGSUNG dari browser ke storage,
+            // file tidak melewati server situs ini.
+            var init = await api("/api/upload-init", { method: "POST", body: JSON.stringify({ name: file.name, content_type: ct }) });
+            var up = init.upload || {};
+            var fd = new FormData();
+            Object.keys(up.form_fields || {}).forEach(function (k) { fd.append(k, up.form_fields[k]); });
+            fd.append(up.file_field || "file", file);
+            var r = await fetch(up.url, { method: up.method || "POST", body: fd });
+            if (!r.ok) throw new Error("storage menolak (" + r.status + ")");
+            var done = await api("/api/upload-complete", { method: "POST", body: JSON.stringify({ asset_id: init.asset_id }) });
+            var url = done.url || init.url;
+            if (!url) throw new Error("Server tidak mengembalikan URL aset");
+            return url;
+          } catch (e) {
+            // Fallback jalur lama (base64 lewat server) — hanya efektif untuk file kecil.
+            var b64 = await new Promise(function (resolve, reject) {
+              var rd = new FileReader();
+              rd.onload = function () { resolve(String(rd.result).split(",")[1]); };
+              rd.onerror = reject;
+              rd.readAsDataURL(file);
+            });
+            var out = await api("/api/upload", { method: "POST", body: JSON.stringify({ name: file.name, content_type: ct, data_base64: b64 }) });
+            if (!out.url) throw new Error("Server tidak mengembalikan URL aset");
+            return out.url;
+          }
+        }
+        async function pollRun(runId, msgEl) {
+          var started = Date.now();
+          var limit = 12 * 60 * 1000;
+          for (;;) {
+            var d = await api("/api/runs/" + encodeURIComponent(runId));
+            var secs = Math.round((Date.now() - started) / 1000);
+            if (d.status === "completed") return d;
+            if (d.status === "failed") throw new Error(d.error || "Generate gagal di server. Coba lagi.");
+            msgEl.textContent = "Sedang dibuat… (" + (d.status === "queued" ? "antrean" : "berjalan") + ", " + secs + " detik)";
+            if (Date.now() - started > limit) throw new Error("Menunggu terlalu lama dari sisi halaman. Coba lagi sebentar lagi.");
+            await new Promise(function (r) { setTimeout(r, 4000); });
+          }
+        }
+        function buildParamsLine(req) {
+          var parts = [];
+          if (req.aspect_ratio) parts.push(req.aspect_ratio);
+          if (req.resolution) parts.push(req.resolution);
+          if (req.size) parts.push(req.size);
+          if (req.duration) parts.push(req.duration + " dtk");
+          if (req.output_format) parts.push(String(req.output_format).toUpperCase());
+          return parts.join(" · ");
+        }
+        function buildResultItem(url, isVideo) {
+          var wrap = document.createElement("div");
+          wrap.className = "res-item";
+          if (isVideo) {
+            var v = document.createElement("video");
+            v.src = url; v.controls = true; v.autoplay = true; v.muted = true; v.loop = true; v.playsInline = true;
+            wrap.appendChild(v);
+          } else {
+            var img = document.createElement("img");
+            img.src = url; img.alt = "Hasil generate";
+            wrap.appendChild(img);
+          }
+          var act = document.createElement("div");
+          act.className = "res-actions";
+          var open = document.createElement("a");
+          open.className = "btn btn-glass btn-sm"; open.href = url; open.target = "_blank"; open.rel = "noopener"; open.textContent = "Buka Ukuran Penuh";
+          var dl = document.createElement("a");
+          dl.className = "btn btn-glass btn-sm"; dl.href = "/api/download?url=" + encodeURIComponent(url); dl.textContent = "Unduh";
+          act.appendChild(open); act.appendChild(dl);
+          wrap.appendChild(act);
+          return wrap;
+        }
+        function addToGallery(isVideo, item) {
+          var grid = document.getElementById(isVideo ? "galVidGrid" : "galImgGrid");
+          if (!grid) return;
+          var card = document.createElement("article");
+          card.className = "glass gal-card";
+          var fig = document.createElement("figure");
+          if (isVideo) {
+            var v = document.createElement("video");
+            v.src = item.url; v.controls = true; v.muted = true; v.loop = true; v.playsInline = true; v.preload = "metadata";
+            fig.appendChild(v);
+          } else {
+            var img = document.createElement("img");
+            img.src = item.url; img.alt = item.prompt || item.modelName; img.style.aspectRatio = "1/1";
+            fig.appendChild(img);
+          }
+          card.appendChild(fig);
+          var cap = document.createElement("div");
+          cap.className = "cap";
+          var t = document.createElement("div");
+          t.className = "t"; t.textContent = item.modelName;
+          var p = document.createElement("p");
+          p.className = "prompt"; p.textContent = item.prompt || "—";
+          var meta = document.createElement("div");
+          meta.className = "show-meta";
+          var ms = document.createElement("span");
+          ms.className = "model"; ms.textContent = item.modelName;
+          var ps = document.createElement("span");
+          ps.textContent = item.paramsLine || "";
+          meta.appendChild(ms); meta.appendChild(ps);
+          cap.appendChild(t); cap.appendChild(p); cap.appendChild(meta);
+          if (!isVideo) {
+            var b = document.createElement("button");
+            b.type = "button"; b.className = "btn btn-gold gal-use"; b.textContent = "Pakai Prompt Ini di Studio";
+            b.setAttribute("data-model", item.base); b.setAttribute("data-prompt", item.prompt || "");
+            b.addEventListener("click", function () {
+              imageStudio.selectByBase(b.getAttribute("data-model"));
+              imageStudio.setPrompt(b.getAttribute("data-prompt"));
+              imageStudio.clearMsg();
+              gotoGenerate();
+            });
+            cap.appendChild(b);
+          }
+          card.appendChild(cap);
+          grid.insertBefore(card, grid.firstChild);
+        }
+        async function runRealGenerate(ctx) {
+          var cfg = ctx.cfg, state = ctx.state, req = ctx.req, specs = ctx.specs;
+          var genBtn = ctx.genBtn, msgEl = ctx.msgEl, resultEl = ctx.resultEl;
+          var isVideo = cfg.kind === "video";
+          var oldLabel = genBtn.textContent;
+          genBtn.disabled = true;
+          genBtn.textContent = "Memproses…";
+          resultEl.classList.add("show");
+          resultEl.innerHTML = "";
+          try {
+            // 1) Susun params (buang kunci khusus tampilan ringkasan).
+            var params = {};
+            Object.keys(req).forEach(function (k) {
+              if (["model", "model_id", "prompt", "references"].indexOf(k) !== -1) return;
+              params[k] = req[k];
+            });
+            // 2) Unggah semua referensi, petakan URL-nya ke params media.
+            for (var i = 0; i < specs.length; i++) {
+              var items = state.refSets[i] || [];
+              if (!items.length) continue;
+              msgEl.textContent = "Mengunggah " + KIND_WORD[specs[i].kind] + " referensi…";
+              var urls = [];
+              for (var j = 0; j < items.length; j++) {
+                if (!items[j].file) continue;
+                urls.push(await uploadRefFile(items[j].file));
+              }
+              if (!urls.length) continue;
+              params[specs[i].key] = (specs[i].key === "reference_images" || specs[i].key === "first_last_frames" || urls.length > 1) ? urls : urls[0];
+            }
+            // 3) Kirim generate.
+            msgEl.textContent = "Mengirim permintaan…";
+            var prompt = req.prompt || (state.mode === "upscale" ? "Tingkatkan kualitas dan perbesar gambar sumber." : "");
+            var gen = await api("/api/generate", { method: "POST", body: JSON.stringify({ type: cfg.kind, prompt: prompt, model: req.model_id, params: params }) });
+            // 4) Pantau sampai selesai.
+            var done = await pollRun(gen.run_id, msgEl);
+            var outs = (done.outputs || []).filter(function (o) { return o && o.url; });
+            if (!outs.length) throw new Error("Proses selesai tapi tidak ada hasil yang diterima. Coba lagi.");
+            // 5) Tampilkan hasil di Studio + masukkan ke Galeri.
+            var paramsLine = buildParamsLine(req);
+            outs.forEach(function (o) {
+              resultEl.appendChild(buildResultItem(o.url, isVideo));
+              addToGallery(isVideo, { url: o.url, modelName: state.model.name, base: state.model.base, prompt: prompt, paramsLine: paramsLine });
+            });
+            msgEl.textContent = "Selesai! Hasilnya tampil di bawah dan sudah masuk Galeri.";
+          } catch (e) {
+            msgEl.textContent = e.message || "Generate gagal. Coba lagi.";
+            var err = document.createElement("p");
+            err.className = "res-err";
+            err.textContent = e.message || "Generate gagal.";
+            resultEl.appendChild(err);
+          } finally {
+            genBtn.disabled = false;
+            genBtn.textContent = oldLabel;
+          }
+        }
+
+        /* ---------- gerbang login (hanya muncul bila server dikunci) ---------- */
+        var loginForm = document.getElementById("loginForm");
+        if (loginForm) {
+          loginForm.addEventListener("submit", async function (ev) {
+            ev.preventDefault();
+            var errEl = document.getElementById("loginError");
+            errEl.textContent = "";
+            try {
+              var res = await fetch("/api/login", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  username: document.getElementById("loginUser").value.trim(),
+                  password: document.getElementById("loginPass").value
+                })
+              });
+              var d = null;
+              try { d = await res.json(); } catch (e) { d = null; }
+              if (!res.ok) throw new Error((d && d.error && d.error.message) || "Login gagal.");
+              hideLoginGate();
+            } catch (e) {
+              errEl.textContent = "Password salah. Cek lagi password situsnya, lalu coba lagi.";
+            }
+          });
+        }
+        fetch("/api/config").then(function (r) { return r.json(); }).then(function (c) {
+          if (c && c.locked && !c.authenticated) showLoginGate();
+        }).catch(function () { /* dibuka tanpa backend — abaikan */ });
+
+        /* ---------- pabrik Studio (dipakai Playground Image & Playground Video) ---------- */
+        function createStudio(cfg) {
+          var P = cfg.prefix;
+          var grid = document.getElementById(P + "ModelGrid");
+          var emptyEl = document.getElementById(P + "Empty");
+          var countEl = document.getElementById(P + "Count");
+          var searchEl = document.getElementById(P + "Search");
+          var modeSeg = document.getElementById(P + "ModeSeg");
+          var promptEl = document.getElementById(P + "Prompt");
+          var refsEl = document.getElementById(P + "Refs");
+          var paramsEl = document.getElementById(P + "Params");
+          var genBtn = document.getElementById(P + "GenBtn");
+          var msgEl = document.getElementById(P + "Msg");
+          var summaryEl = document.getElementById(P + "Summary");
+          var outEl = document.getElementById(P + "Out");
+          var state = { model: null, mode: null, refSets: [] };
+
+          function modeDef(mk) { return cfg.modes[mk]; }
+          function specMax(spec) { return spec.maxRef ? state.model.refMax : spec.max; }
+
+          function renderModels() {
+            var q = (searchEl.value || "").trim().toLowerCase();
+            grid.innerHTML = "";
+            var visible = 0;
+            cfg.catalog.forEach(function (m) {
+              if (q && m.name.toLowerCase().indexOf(q) === -1) return;
+              visible++;
+              var b = document.createElement("button");
+              b.type = "button";
+              b.className = "model-opt";
+              b.setAttribute("data-base", m.base);
+              b.setAttribute("aria-pressed", String(state.model === m));
+              var nm = document.createElement("span");
+              nm.className = "m-name"; nm.textContent = m.name;
+              var ds = document.createElement("span");
+              ds.className = "m-desc"; ds.textContent = m.desc;
+              var md = document.createElement("span");
+              md.className = "m-modes";
+              m.modes.forEach(function (mk) {
+                var bd = document.createElement("span");
+                bd.className = "mode-badge"; bd.textContent = modeDef(mk).badge;
+                md.appendChild(bd);
+              });
+              b.appendChild(nm); b.appendChild(ds); b.appendChild(md);
+              b.addEventListener("click", function () { selectModel(m, true); });
+              grid.appendChild(b);
+            });
+            emptyEl.hidden = visible !== 0;
+            countEl.textContent = q ? visible + " dari " + cfg.catalog.length + " model " + cfg.noun : cfg.catalog.length + " model " + cfg.noun;
+          }
+          function selectModel(m, resetRefs) {
+            state.model = m;
+            grid.querySelectorAll(".model-opt").forEach(function (o) {
+              o.setAttribute("aria-pressed", String(o.getAttribute("data-base") === m.base));
+            });
+            renderModes(resetRefs);
+            renderParams();
+          }
+          function renderModes(resetRefs) {
+            modeSeg.innerHTML = "";
+            if (state.model.modes.indexOf(state.mode) === -1) state.mode = state.model.modes[0];
+            state.model.modes.forEach(function (mk) {
+              var b = document.createElement("button");
+              b.type = "button";
+              b.textContent = modeDef(mk).label;
+              b.setAttribute("data-mode", mk);
+              b.setAttribute("aria-pressed", String(state.mode === mk));
+              b.addEventListener("click", function () {
+                state.mode = mk;
+                modeSeg.querySelectorAll("button").forEach(function (o) {
+                  o.setAttribute("aria-pressed", String(o.getAttribute("data-mode") === mk));
+                });
+                renderRefs();
+              });
+              modeSeg.appendChild(b);
+            });
+            if (resetRefs) state.refSets = [];
+            renderRefs();
+          }
+          function renderRefs() {
+            refsEl.innerHTML = "";
+            var specs = modeDef(state.mode).refs;
+            while (state.refSets.length < specs.length) state.refSets.push([]);
+            specs.forEach(function (spec, si) {
+              var max = specMax(spec);
+              var block = document.createElement("div");
+              block.className = "param-group";
+              var lbl = document.createElement("span");
+              lbl.className = "gen-label";
+              lbl.textContent = spec.label + " ";
+              var note = document.createElement("span");
+              note.className = "gen-label-note";
+              note.textContent = "(maks " + max + ")";
+              lbl.appendChild(note);
+              block.appendChild(lbl);
+              var row = document.createElement("div");
+              row.className = "ref-row";
+              var inputId = P + "RefInput" + si;
+              var lab = document.createElement("label");
+              lab.className = "btn btn-glass btn-sm";
+              lab.setAttribute("for", inputId);
+              lab.textContent = "+ Tambah " + KIND_WORD[spec.kind];
+              var inp = document.createElement("input");
+              inp.type = "file"; inp.id = inputId; inp.hidden = true;
+              inp.accept = KIND_ACCEPT[spec.kind];
+              if (max > 1) inp.multiple = true;
+              var cnt = document.createElement("span");
+              cnt.className = "ref-count";
+              row.appendChild(lab); row.appendChild(inp); row.appendChild(cnt);
+              block.appendChild(row);
+              var holder = document.createElement("div");
+              if (spec.kind === "image") holder.className = "ref-thumbs";
+              else { holder.className = "ref-thumbs"; holder.style.display = "flex"; }
+              block.appendChild(holder);
+              refsEl.appendChild(block);
+              inp.addEventListener("change", function () {
+                var files = Array.prototype.slice.call(inp.files || []);
+                files.forEach(function (f) {
+                  if (state.refSets[si].length < max) {
+                    state.refSets[si].push({ url: URL.createObjectURL(f), name: f.name, file: f });
+                  }
+                });
+                inp.value = "";
+                paintRefs(block, spec, si, cnt);
+              });
+              paintRefs(block, spec, si, cnt);
+            });
+            if (!specs.length) state.refSets = [];
+          }
+          function paintRefs(block, spec, si, cnt) {
+            var holder = block.querySelector(".ref-thumbs");
+            holder.innerHTML = "";
+            state.refSets[si].forEach(function (item, idx) {
+              var node;
+              if (spec.kind === "image") {
+                node = document.createElement("div");
+                node.className = "ref-thumb";
+                var img = document.createElement("img");
+                img.src = item.url; img.alt = spec.label + " " + (idx + 1);
+                node.appendChild(img);
+              } else {
+                node = document.createElement("span");
+                node.className = "ref-file";
+                var nm = document.createElement("span");
+                nm.className = "rf-name"; nm.textContent = item.name;
+                node.appendChild(nm);
+              }
+              var x = document.createElement("button");
+              x.type = "button"; x.textContent = "×";
+              x.setAttribute("aria-label", "Hapus " + spec.label.toLowerCase() + " " + (idx + 1));
+              x.addEventListener("click", function () {
+                URL.revokeObjectURL(item.url);
+                state.refSets[si].splice(idx, 1);
+                paintRefs(block, spec, si, cnt);
+              });
+              node.appendChild(x);
+              holder.appendChild(node);
+            });
+            cnt.textContent = state.refSets[si].length + " / " + specMax(spec) + " " + KIND_WORD[spec.kind];
+          }
+          function renderParams() {
+            paramsEl.innerHTML = "";
+            cfg.paramsFor(state.model).forEach(function (g) {
+              var wrap = document.createElement("div");
+              wrap.className = "param-group";
+              if (g.type === "chips") {
+                var lbl = document.createElement("span");
+                lbl.className = "gen-label"; lbl.textContent = g.label;
+                wrap.appendChild(lbl);
+                var box = document.createElement("div");
+                box.className = "chips";
+                box.setAttribute("data-param", g.key);
+                g.options.forEach(function (opt) {
+                  var b = document.createElement("button");
+                  b.type = "button";
+                  b.className = "chip-opt";
+                  b.textContent = opt + g.unit;
+                  b.setAttribute("data-value", opt);
+                  b.setAttribute("aria-pressed", String(opt === g.def));
+                  b.addEventListener("click", function () {
+                    box.querySelectorAll(".chip-opt").forEach(function (o) { o.setAttribute("aria-pressed", "false"); });
+                    b.setAttribute("aria-pressed", "true");
+                  });
+                  box.appendChild(b);
+                });
+                wrap.appendChild(box);
+              } else {
+                var row = document.createElement("div");
+                row.className = "switch-row";
+                var txt = document.createElement("div");
+                var l2 = document.createElement("div");
+                l2.className = "lbl"; l2.textContent = g.label;
+                var st = document.createElement("div");
+                st.className = "st"; st.textContent = g.desc;
+                txt.appendChild(l2); txt.appendChild(st);
+                var s = document.createElement("button");
+                s.type = "button"; s.className = "switch";
+                s.setAttribute("role", "switch");
+                s.setAttribute("aria-checked", "false");
+                s.setAttribute("data-switch", g.key);
+                s.setAttribute("aria-label", g.label + " di " + cfg.title);
+                s.addEventListener("click", function () {
+                  s.setAttribute("aria-checked", String(s.getAttribute("aria-checked") !== "true"));
+                });
+                row.appendChild(txt); row.appendChild(s);
+                wrap.appendChild(row);
+              }
+              paramsEl.appendChild(wrap);
+            });
+          }
+          genBtn.addEventListener("click", function () {
+            var prompt = promptEl.value.trim();
+            if (state.mode !== "upscale" && !prompt) {
+              msgEl.textContent = "Isi prompt-nya dulu ya.";
+              promptEl.focus();
+              return;
+            }
+            var specs = modeDef(state.mode).refs;
+            for (var si = 0; si < specs.length; si++) {
+              var need = specs[si].min || 0;
+              if (state.refSets[si].length < need) {
+                msgEl.textContent = "Mode " + modeDef(state.mode).label + " butuh minimal " + need + " " + KIND_WORD[specs[si].kind] + " untuk «" + specs[si].label + "».";
+                return;
+              }
+            }
+            var req = {
+              model: state.model.name,
+              model_id: state.mode + "-" + state.model.base
+            };
+            if (prompt) req.prompt = prompt;
+            paramsEl.querySelectorAll("[data-param]").forEach(function (box) {
+              var active = box.querySelector(".chip-opt[aria-pressed='true']");
+              if (!active) return;
+              var key = box.getAttribute("data-param");
+              var val = active.getAttribute("data-value");
+              req[key] = (key === "num_images" || key === "duration") ? parseInt(val, 10) : val;
+            });
+            paramsEl.querySelectorAll("[data-switch]").forEach(function (s) {
+              req[s.getAttribute("data-switch")] = s.getAttribute("aria-checked") === "true";
+            });
+            var refsOut = {};
+            specs.forEach(function (spec, i) {
+              if (state.refSets[i].length) refsOut[spec.key] = state.refSets[i].length + " " + KIND_WORD[spec.kind];
+            });
+            if (Object.keys(refsOut).length) req.references = refsOut;
+            outEl.textContent = JSON.stringify(req, null, 2);
+            summaryEl.classList.add("show");
+            // Ringkasan di atas hanya detail — alur utamanya generate BENERAN.
+            runRealGenerate({
+              cfg: cfg, state: state, req: req, specs: specs,
+              genBtn: genBtn, msgEl: msgEl,
+              resultEl: document.getElementById(P + "Result")
+            });
+          });
+          document.getElementById(P + "Copy").addEventListener("click", function () {
+            copyText(outEl.textContent, document.getElementById(P + "CopyMsg"), "Ringkasan tersalin.");
+          });
+          searchEl.addEventListener("input", renderModels);
+          renderModels();
+          selectModel(cfg.catalog[0], true);
+          return {
+            selectByBase: function (base) {
+              for (var i = 0; i < cfg.catalog.length; i++) {
+                if (cfg.catalog[i].base === base) { selectModel(cfg.catalog[i], true); return; }
+              }
+            },
+            setPrompt: function (t) { promptEl.value = t; },
+            clearMsg: function () { msgEl.textContent = ""; }
+          };
+        }
+        var imageStudio = createStudio({
+          prefix: "im", noun: "gambar", title: "Playground Image", kind: "image",
+          catalog: IMG_CATALOG, modes: IMG_MODES, paramsFor: imgParamsFor
+        });
+        var videoStudio = createStudio({
+          prefix: "vd", noun: "video", title: "Playground Video", kind: "video",
+          catalog: VID_CATALOG, modes: VID_MODES,
+          paramsFor: function (m) { return m.params; }
+        });
+        var motionStudio = createStudio({
+          prefix: "mo", noun: "motion", title: "Playground Motion", kind: "video",
+          catalog: MOTION_CATALOG, modes: { mc: VID_MODES.mc },
+          paramsFor: function (m) { return m.params; }
+        });
+
+        /* ---------- showcase contoh hasil generate ---------- */
+        var showImg = document.getElementById("showImg");
+        var showTitle = document.getElementById("showTitle");
+        var showPrompt = document.getElementById("showPrompt");
+        var showModel = document.getElementById("showModel");
+        var showParams = document.getElementById("showParams");
+        var showCurrent = null;
+        document.querySelectorAll(".show-thumb").forEach(function (th) {
+          th.addEventListener("click", function () {
+            document.querySelectorAll(".show-thumb").forEach(function (o) { o.classList.remove("active"); });
+            th.classList.add("active");
+            showCurrent = th;
+            showImg.src = th.getAttribute("data-src");
+            showImg.alt = th.getAttribute("data-alt");
+            showTitle.textContent = th.getAttribute("data-title");
+            showPrompt.textContent = th.getAttribute("data-prompt");
+            showModel.textContent = th.getAttribute("data-modelname");
+            showParams.textContent = th.getAttribute("data-params");
+          });
+        });
+        showCurrent = document.querySelector(".show-thumb.active");
+        document.getElementById("usePromptBtn").addEventListener("click", function () {
+          if (!showCurrent) return;
+          imageStudio.selectByBase(showCurrent.getAttribute("data-model"));
+          imageStudio.setPrompt(showCurrent.getAttribute("data-prompt"));
+          imageStudio.clearMsg();
+          gotoGenerate();
+        });
+
+        /* ---------- galeri: pakai prompt dari kartu galeri ---------- */
+        document.querySelectorAll(".gal-use").forEach(function (b) {
+          b.addEventListener("click", function () {
+            imageStudio.selectByBase(b.getAttribute("data-model"));
+            imageStudio.setPrompt(b.getAttribute("data-prompt"));
+            imageStudio.clearMsg();
+            gotoGenerate();
+          });
+        });
+
+        /* ---------- cuplikan film di beranda ----------
+           Video diputar senyap & berulang secara DEFAULT (audio mati);
+           audio bisa dinyalakan / dimatikan lewat ikon speaker di pojok
+           pemutar. Berhenti otomatis saat tab Beranda tidak aktif atau
+           videonya keluar dari layar. Video di Galeri juga mulai dari
+           mati (atribut muted) dan bisa dinyalakan lewat kontrolnya. */
+        var filmAudioOn = false;
+        document.querySelectorAll("#galeri video").forEach(function (galVideo) {
+          galVideo.muted = true;
+          galVideo.defaultMuted = true;
+        });
+        var berandaPage = document.querySelector('[data-page="beranda"]');
+        document.querySelectorAll(".film-card video").forEach(function (filmVideo) {
+          filmVideo.muted = !filmAudioOn;
+          filmVideo.defaultMuted = true;
+          var filmVisible = false;
+          function filmSync() {
+            var berandaActive = berandaPage.classList.contains("active");
+            if (berandaActive && filmVisible && !reduced) {
+              var p = filmVideo.play();
+              if (p && p.catch) p.catch(function () {});
+            } else {
+              filmVideo.pause();
+            }
+          }
+          if ("IntersectionObserver" in window) {
+            new IntersectionObserver(function (entries) {
+              filmVisible = entries[0].isIntersecting;
+              filmSync();
+            }, { threshold: 0.25 }).observe(filmVideo);
+          } else { filmVisible = true; }
+          new MutationObserver(filmSync).observe(
+            berandaPage,
+            { attributes: true, attributeFilter: ["class"] }
+          );
+          if (reduced) { filmVideo.removeAttribute("autoplay"); filmVideo.pause(); }
+          else filmSync();
+        });
+
+        /* ---------- daftar video: klik thumbnail → putar di pemutar utama ----------
+           Thumbnail kecil di kanan adalah daftar videonya; klik salah satu
+           menukar sumber pemutar besar di kiri, mengganti judul/deskripsi/
+           labelnya, menandai thumbnail aktif, lalu langsung memutar. */
+        var filmPlayer = document.getElementById("filmPlayer");
+        if (filmPlayer) {
+          /* ---------- tombol on/off audio pemutar utama (default: off) ---------- */
+          var filmSoundBtn = document.getElementById("filmSoundBtn");
+          var filmSoundOffIcon = document.getElementById("filmSoundOffIcon");
+          var filmSoundOnIcon = document.getElementById("filmSoundOnIcon");
+          function paintFilmSound() {
+            filmPlayer.muted = !filmAudioOn;
+            if (filmAudioOn) filmPlayer.volume = 1;
+            if (filmSoundBtn) {
+              filmSoundBtn.setAttribute("aria-pressed", String(filmAudioOn));
+              filmSoundBtn.setAttribute("aria-label", filmAudioOn ? "Audio video: nyala. Klik untuk mematikan audio" : "Audio video: mati. Klik untuk menyalakan audio");
+              filmSoundBtn.setAttribute("title", filmAudioOn ? "Audio: nyala" : "Audio: mati");
+            }
+            if (filmSoundOffIcon) filmSoundOffIcon.style.display = filmAudioOn ? "none" : "block";
+            if (filmSoundOnIcon) filmSoundOnIcon.style.display = filmAudioOn ? "block" : "none";
+          }
+          if (filmSoundBtn) {
+            filmSoundBtn.addEventListener("click", function () {
+              filmAudioOn = !filmAudioOn;
+              paintFilmSound();
+              if (filmAudioOn && filmPlayer.paused) {
+                var sp = filmPlayer.play();
+                if (sp && sp.catch) sp.catch(function () {});
+              }
+            });
+          }
+          paintFilmSound();
+          var filmTitleEl = document.getElementById("filmTitle");
+          var filmDescEl = document.getElementById("filmDesc");
+          var filmBadgeEl = document.getElementById("filmBadge");
+          var filmPlaceEl = document.getElementById("filmPlace");
+          var filmDurEl = document.getElementById("filmDur");
+          document.querySelectorAll(".film-thumb").forEach(function (thumb) {
+            thumb.addEventListener("click", function () {
+              document.querySelectorAll(".film-thumb").forEach(function (t) { t.classList.remove("active"); });
+              thumb.classList.add("active");
+              filmPlayer.src = thumb.getAttribute("data-src");
+              filmPlayer.poster = thumb.getAttribute("data-poster");
+              filmPlayer.setAttribute("aria-label", thumb.getAttribute("data-aria"));
+              filmTitleEl.textContent = thumb.getAttribute("data-title");
+              filmDescEl.textContent = thumb.getAttribute("data-desc");
+              filmBadgeEl.textContent = thumb.getAttribute("data-badge");
+              filmPlaceEl.textContent = thumb.getAttribute("data-place");
+              filmDurEl.textContent = thumb.getAttribute("data-dur");
+              filmPlayer.load();
+              paintFilmSound();
+              var fp = filmPlayer.play();
+              if (fp && fp.catch) fp.catch(function () {});
+            });
+          });
+        }
+
+        /* ---------- lapisan air ala Rill ----------
+           Gelembung besar bergerak SENDIRI pelan-pelan kayak metaball: hanyut,
+           bergoyang, membesar-mengecil (gabung & belah), plus gelembung kecil
+           yang naik perlahan. Lapisan ini duduk di belakang semua panel kaca,
+           jadi gelembung yang lewat terlihat menembus & terdistorsi di dalam
+           kaca lewat backdrop-filter — persis efek khas Rill. */
+        var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        function WaterLayer(canvas, nBlobs, nBubbles, parallax) {
+          if (!canvas) return;
+          var ctx = canvas.getContext("2d");
+          var W = 0, H = 0;
+          var DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+          var blobs = [], bubbles = [], t = 0, last = null;
+          var px = 0, py = 0, tx = 0, ty = 0;
+          function resize() {
+            var r = canvas.getBoundingClientRect();
+            W = r.width; H = r.height;
+            canvas.width = Math.max(1, Math.round(W * DPR));
+            canvas.height = Math.max(1, Math.round(H * DPR));
+            ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+          }
+          function seed() {
+            blobs = []; bubbles = [];
+            var s = Math.max(W, H), i, b;
+            for (i = 0; i < nBlobs; i++) {
+              b = {
+                x: Math.random() * W, y: Math.random() * H,
+                r: (0.055 + Math.random() * 0.115) * s,
+                vx: (Math.random() - 0.5) * 9, vy: (Math.random() - 0.5) * 7,
+                ph: Math.random() * 6.2832,
+                wob: 16 + Math.random() * 42, wobSp: 0.10 + Math.random() * 0.18,
+                pulse: 0.10 + Math.random() * 0.16
+              };
+              blobs.push(b);
+            }
+            for (i = 0; i < nBubbles; i++) {
+              bubbles.push({
+                x: Math.random() * W, y: Math.random() * H,
+                r: 2.5 + Math.random() * 6.5,
+                rise: 7 + Math.random() * 15,
+                swayPh: Math.random() * 6.2832, swaySp: 0.4 + Math.random() * 0.7
+              });
+            }
+          }
+          function draw(dt) {
+            t += dt;
+            ctx.clearRect(0, 0, W, H);
+            var i, b, x, y, r, g;
+            /* gelembung besar: gradien radial lembut yang tumpang tindih = efek metaball */
+            ctx.globalCompositeOperation = "screen";
+            for (i = 0; i < blobs.length; i++) {
+              b = blobs[i];
+              b.x += b.vx * dt; b.y += b.vy * dt;
+              if (b.x < -b.r) b.x = W + b.r; if (b.x > W + b.r) b.x = -b.r;
+              if (b.y < -b.r) b.y = H + b.r; if (b.y > H + b.r) b.y = -b.r;
+              x = b.x + Math.sin(t * b.wobSp + b.ph) * b.wob;
+              y = b.y + Math.cos(t * b.wobSp * 0.8 + b.ph * 1.7) * b.wob * 0.7;
+              r = b.r * (1 + Math.sin(t * 0.32 + b.ph) * b.pulse);
+              g = ctx.createRadialGradient(x, y, 0, x, y, r);
+              g.addColorStop(0, "rgba(255,255,255,0.36)");
+              g.addColorStop(0.5, "rgba(214,240,255,0.17)");
+              g.addColorStop(1, "rgba(214,240,255,0)");
+              ctx.fillStyle = g;
+              ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
+            }
+            /* gelembung kecil naik perlahan dengan dinding tipis + titik kilau */
+            ctx.globalCompositeOperation = "source-over";
+            for (i = 0; i < bubbles.length; i++) {
+              b = bubbles[i];
+              b.y -= b.rise * dt;
+              if (b.y < -14) { b.y = H + 14; b.x = Math.random() * W; }
+              x = b.x + Math.sin(t * b.swaySp + b.swayPh) * 9;
+              y = b.y;
+              ctx.beginPath(); ctx.arc(x, y, b.r, 0, 6.2832);
+              ctx.fillStyle = "rgba(255,255,255,0.13)";
+              ctx.fill();
+              ctx.strokeStyle = "rgba(255,255,255,0.55)";
+              ctx.lineWidth = 1;
+              ctx.stroke();
+              ctx.beginPath();
+              ctx.arc(x - b.r * 0.32, y - b.r * 0.34, Math.max(0.8, b.r * 0.22), 0, 6.2832);
+              ctx.fillStyle = "rgba(255,255,255,0.85)";
+              ctx.fill();
+            }
+            if (parallax) {
+              px += (tx - px) * 0.04; py += (ty - py) * 0.04;
+              canvas.style.transform = "scale(1.05) translate(" + px.toFixed(1) + "px," + py.toFixed(1) + "px)";
+            }
+          }
+          resize(); seed();
+          if (reduceMotion) { draw(0); return; }
+          function frame(now) {
+            if (last === null) last = now;
+            var dt = Math.min(0.05, (now - last) / 1000);
+            last = now;
+            draw(dt);
+            requestAnimationFrame(frame);
+          }
+          requestAnimationFrame(frame);
+          var rto;
+          window.addEventListener("resize", function () {
+            clearTimeout(rto);
+            rto = setTimeout(function () { resize(); if (reduceMotion) draw(0); }, 180);
+          });
+          if (parallax && fine) {
+            window.addEventListener("pointermove", function (e) {
+              tx = (e.clientX / window.innerWidth - 0.5) * -14;
+              ty = (e.clientY / window.innerHeight - 0.5) * -10;
+            });
+          }
+        }
+        WaterLayer(document.getElementById("waterMain"), 13, 20, true);
+        WaterLayer(document.getElementById("waterPlay"), 5, 9, false);
+      })();
+    </script>
+  </body>
+</html>
