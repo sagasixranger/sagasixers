@@ -23,19 +23,26 @@ try {
 
 const routes = new Map();
 async function loadRoutes() {
-  const names = ["config", "login", "logout", "generate", "upload", "upload-init", "upload-complete", "download", "stats", "gallery", "gallery-save"];
+  const names = ["config", "login", "generate", "upload", "upload-init", "upload-complete", "download", "stats", "gallery"];
   for (const n of names) {
     const mod = await import(new URL(`../api/${n}.js`, import.meta.url));
     routes.set(`/api/${n}`, mod.default);
   }
   const gAuth = await import(new URL("../api/auth/google.js", import.meta.url));
   routes.set("/api/auth/google", gAuth.default);
-  const gCb = await import(new URL("../api/auth/google/callback.js", import.meta.url));
-  routes.set("/api/auth/google/callback", gCb.default);
   const runMod = await import(new URL("../api/runs/[id].js", import.meta.url));
   routes.set("RUNS", runMod.default);
 }
 await loadRoutes();
+
+// Tiruan rewrite vercel.json (di Vercel rewrite transparan: browser &
+// Google tetap melihat URL asal, fungsi yang dipanggil yang berubah):
+//   /api/auth/google/callback -> /api/auth/google?cb=1
+//   /api/logout               -> /api/login?mode=logout
+const REWRITES = new Map([
+  ["/api/auth/google/callback", { route: "/api/auth/google", add: { cb: "1" } }],
+  ["/api/logout", { route: "/api/login", add: { mode: "logout" } }],
+]);
 
 const MIME = {
   ".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8",
@@ -50,6 +57,14 @@ createServer(async (req, res) => {
   try {
     const runMatch = p.match(/^\/api\/runs\/([\w-]+)$/);
     if (runMatch) { req.query.id = runMatch[1]; return await routes.get("RUNS")(req, res); }
+    const rw = REWRITES.get(p);
+    if (rw) {
+      const q = new URLSearchParams(url.searchParams);
+      for (const [k, v] of Object.entries(rw.add)) q.set(k, v);
+      req.url = `${rw.route}?${q.toString()}`;
+      req.query = Object.fromEntries(q);
+      return await routes.get(rw.route)(req, res);
+    }
     if (routes.has(p)) return await routes.get(p)(req, res);
     if (p.startsWith("/api/")) {
       res.writeHead(404, { "Content-Type": "application/json; charset=utf-8" });

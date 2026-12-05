@@ -261,7 +261,7 @@ async function redisPipeline(commands, timeoutMs = 2500) {
 }
 
 // Pintu generik ke store yang sama untuk fitur lain (indeks Galeri di
-// api/_drive.js & api/gallery-save.js memakai store ini juga — satu
+// api/_drive.js & api/gallery.js memakai store ini juga — satu
 // database milik situs untuk statistik + galeri). Melempar error bila
 // store belum terpasang / tidak terjangkau; pemanggil yang menelan.
 export async function storePipeline(commands, timeoutMs = 5000) {

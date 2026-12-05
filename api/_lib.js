@@ -183,7 +183,7 @@ export async function completeUpload(assetId) {
 }
 
 // Host penyimpanan hasil generate yang diizinkan untuk diunduh server
-// (dipakai /api/download DAN /api/gallery-save — satu daftar, satu sumber,
+// (dipakai /api/download DAN simpan galeri POST /api/gallery — satu daftar,
 // supaya tidak ada proxy unduhan terbuka).
 export const RESULT_HOST_SUFFIXES = ["storage.googleapis.com", "amazonaws.com", "flora.ai"];
 export function isAllowedResultUrl(raw) {

@@ -15,13 +15,22 @@ public/            Frontend (index.html + assets/) — Beranda,
                    Katalognya dibangun dari daftar model ASLI yang bisa
                    diakses akun ini (model_id + skema parameter persis
                    dari provider), satu entri per nama tanpa kembar.
-api/               Fungsi serverless Vercel:
+api/               Fungsi serverless Vercel (total 11 fungsi — lihat
+                   catatan batas plan Hobby di bawah):
   config.js          GET  /api/config          status kunci & konfigurasi (publik)
   login.js           POST /api/login           tukar password -> cookie sesi
-  logout.js          POST /api/logout          hapus sesi
+                                               (+ mode=logout: hapus sesi,
+                                               /api/logout di-rewrite ke sini)
   generate.js        POST /api/generate        mulai generate -> { run_id }
   stats.js           GET  /api/stats           rekap statistik generate (publik)
   _stats.js          Pustaka statistik (store Upstash/KV milik situs sendiri)
+  gallery.js         GET  /api/gallery         daftar Galeri (publik)
+                     POST /api/gallery         simpan hasil ke Drive pemilik
+  auth/google.js     GET  /api/auth/google     hubungkan Drive (izin Google)
+                                               (+ cabang ?cb=1: callback OAuth,
+                                               /api/auth/google/callback
+                                               di-rewrite ke sini)
+  _drive.js          Pustaka Google Drive (OAuth + unggah hasil generate)
   runs/[id].js       GET  /api/runs/<id>       pantau status & ambil hasil
   upload-init.js     POST /api/upload-init     pesan slot unggah langsung ke storage
   upload-complete.js POST /api/upload-complete selesaikan unggahan
@@ -31,6 +40,15 @@ api/               Fungsi serverless Vercel:
 scripts/
   local-server.mjs   Server uji lokal peniru routing Vercel
 ```
+
+> **Batas plan Hobby Vercel: maksimal 12 Serverless Function per
+> deployment** — proyek ini memakai **11**. Karena itu beberapa rute
+> berbagi satu file fungsi lewat rewrite transparan di `vercel.json`
+> (URL luar tidak berubah): `/api/logout` → `login.js`,
+> `/api/auth/google/callback` → `auth/google.js`, dan simpan galeri
+> adalah `POST /api/gallery` di `gallery.js`. **Fitur baru WAJIB
+> memakai ulang fungsi yang sudah ada** (cabang method/query baru di
+> file yang sama) — jangan menambah file fungsi baru di `api/`.
 
 Alur generate: browser mengunggah referensi **langsung ke storage**
 (file tidak melewati server situs), lalu `POST /api/generate` memulai
@@ -153,8 +171,8 @@ Buka http://localhost:5178 — server lokal ini meniru routing Vercel
 (statis + `/api/*`). Tanpa key, endpoint membalas error bersih
 "API key belum diatur di server" — itu normal untuk pengujian.
 
-Uji otomatis fitur statistik (mock store lokal — REST dan RESP —
-tanpa jaringan): `npm test`.
+Uji otomatis (mock store lokal — REST dan RESP — plus mock Google
+untuk Galeri Drive, semuanya tanpa jaringan): `npm test`.
 
 ## 8. Statistik generate (opsional, sekali pasang)
 
@@ -277,7 +295,7 @@ Catatan jujur:
   menyebut nama layanan upstream.
 - Unduhan hasil lewat `/api/download` hanya mengizinkan host
   penyimpanan hasil resmi, bukan proxy terbuka.
-- Simpan ke Drive (`/api/gallery-save`) memakai daftar host yang sama,
+- Simpan ke Drive (POST `/api/gallery`) memakai daftar host yang sama,
   wajib sesi situs bila `SITE_PASSWORD` diisi, dan didedupe per run —
   bukan proxy unggah terbuka. Kredensial Google hanya dari env server,
   refresh token tidak pernah dilog atau dikirim ke browser; rute

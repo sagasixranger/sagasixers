@@ -128,11 +128,17 @@ globalThis.fetch = async (url, opts = {}) => {
 };
 
 // ---------- muat handler ----------
-const saveHandler = (await import(new URL("../api/gallery-save.js", import.meta.url))).default;
+// Setelah penggabungan fungsi (batas 12 fungsi plan Hobby Vercel):
+// simpan galeri = POST /api/gallery (file yang sama dengan GET daftar),
+// callback OAuth = cabang cb=1 di api/auth/google.js (rewrite dari
+// /api/auth/google/callback), logout = cabang mode=logout di
+// api/login.js (rewrite dari /api/logout).
 const galleryHandler = (await import(new URL("../api/gallery.js", import.meta.url))).default;
+const saveHandler = galleryHandler;
 const genHandler = (await import(new URL("../api/generate.js", import.meta.url))).default;
+const loginHandler = (await import(new URL("../api/login.js", import.meta.url))).default;
 const gAuthHandler = (await import(new URL("../api/auth/google.js", import.meta.url))).default;
-const gCbHandler = (await import(new URL("../api/auth/google/callback.js", import.meta.url))).default;
+const gCbHandler = gAuthHandler;
 
 const AUTH = { authorization: "Basic " + Buffer.from("rangersagasix:test-pass-drive").toString("base64") };
 function mockRes() {
@@ -163,7 +169,7 @@ process.env.KV_REST_API_TOKEN = "test-token";
 // ---------- A: Drive BELUM terhubung — semua tetap jalan ----------
 console.log("A. Tanpa env Google:");
 let r = await call(saveHandler, { method: "POST", headers: AUTH, body: { run_id: "run_a1", type: "image", model_name: "Seedream 5.5", result_url: "https://storage.googleapis.com/x/a.png" } });
-check("gallery-save -> 200 configured:false", r.status === 200 && r.json().configured === false, r.body);
+check("POST /api/gallery (simpan) -> 200 configured:false", r.status === 200 && r.json().configured === false, r.body);
 check("tidak ada unggahan ke Drive", drive.uploads === 0);
 r = await call(genHandler, { method: "POST", headers: AUTH, body: { type: "image", prompt: "kucing", model: "t2i-test", model_name: "Nano Banana 2.1" } });
 check("generate tetap 201 tanpa Drive", r.status === 201, "status=" + r.status);
@@ -218,16 +224,46 @@ const loc = r.headers.Location || "";
 check("dengan login -> 302 ke Google", r.status === 302 && loc.startsWith("https://accounts.google.com/o/oauth2/v2/auth"), loc);
 check("scope hanya drive.file + offline + consent", loc.includes("scope=https%3A%2F%2Fwww.googleapis.com%2Fauth%2Fdrive.file") && loc.includes("access_type=offline") && loc.includes("prompt=consent"), loc);
 check("redirect_uri = domain situs + /callback", loc.includes("redirect_uri=https%3A%2F%2Fsagasix.top%2Fapi%2Fauth%2Fgoogle%2Fcallback"), loc);
-r = await call(gCbHandler, { headers: { host: "sagasix.top" }, url: "/api/auth/google/callback?code=abc", query: { code: "abc" } });
-check("callback tanpa login -> 401", r.status === 401, "status=" + r.status);
-r = await call(gCbHandler, { headers: { host: "sagasix.top", ...AUTH }, url: "/api/auth/google/callback?code=abc", query: { code: "abc" } });
-check("callback -> 200 HTML berisi refresh token sekali tampil", r.status === 200 && String(r.headers["Content-Type"]).includes("text/html") && r.body.includes("1//test-refresh-token") && r.body.includes("GOOGLE_REFRESH_TOKEN"), "status=" + r.status);
+r = await call(gCbHandler, { headers: { host: "sagasix.top" }, url: "/api/auth/google?cb=1&code=abc", query: { cb: "1", code: "abc" } });
+check("callback (rewrite ?cb=1) tanpa login -> 401", r.status === 401, "status=" + r.status);
+r = await call(gCbHandler, { headers: { host: "sagasix.top", ...AUTH }, url: "/api/auth/google?cb=1&code=abc", query: { cb: "1", code: "abc" } });
+check("callback (rewrite ?cb=1) -> 200 HTML berisi refresh token sekali tampil", r.status === 200 && String(r.headers["Content-Type"]).includes("text/html") && r.body.includes("1//test-refresh-token") && r.body.includes("GOOGLE_REFRESH_TOKEN"), "status=" + r.status);
 r = await call(saveHandler, { method: "POST", headers: {}, body: { run_id: "run_d1", type: "image", model_name: "X", result_url: "https://storage.googleapis.com/x/a.png" } });
-check("gallery-save tanpa login -> 401", r.status === 401, "status=" + r.status);
+check("POST /api/gallery (simpan) tanpa login -> 401", r.status === 401, "status=" + r.status);
 delete process.env.GOOGLE_CLIENT_ID;
 r = await call(gAuthHandler, { headers: { host: "sagasix.top", ...AUTH }, url: "/api/auth/google" });
 check("CLIENT_ID kosong -> 503 bersih", r.status === 503, "status=" + r.status);
 process.env.GOOGLE_CLIENT_ID = "test-client-id";
+
+// ---------- E: penggabungan fungsi (batas 12 fungsi plan Hobby) ----------
+console.log("E. Penggabungan fungsi serverless:");
+{
+  const { readdirSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const { fileURLToPath } = await import("node:url");
+  const apiDir = fileURLToPath(new URL("../api/", import.meta.url));
+  const countFns = (dir) => {
+    let n = 0;
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      if (e.isDirectory()) n += countFns(join(dir, e.name));
+      else if (e.name.endsWith(".js") && !e.name.startsWith("_")) n++;
+    }
+    return n;
+  };
+  const fnCount = countFns(apiDir);
+  check("jumlah file fungsi di api/ (di luar _helper) == 11", fnCount === 11, "terhitung=" + fnCount);
+}
+// /api/auth/google/callback mencapai cabang callback: tanpa parameter cb
+// handler memberi 302 (izin), dengan cb=1 memberi halaman token (teruji
+// di seksi D). Di sini ditegaskan lagi pembedanya dari sisi bentuk balas.
+r = await call(gAuthHandler, { headers: { host: "sagasix.top", ...AUTH }, url: "/api/auth/google?cb=1" });
+check("cb=1 tanpa code -> halaman batal (bukan 302 izin)", r.status === 200 && String(r.headers["Content-Type"]).includes("text/html") && r.body.includes("belum selesai"), "status=" + r.status);
+// /api/logout membersihkan cookie lewat target rewrite /api/login?mode=logout.
+r = await call(loginHandler, { method: "POST", headers: {}, url: "/api/login?mode=logout", query: { mode: "logout" } });
+check("logout via rewrite -> 200 { ok:true }", r.status === 200 && r.json().ok === true, "status=" + r.status);
+check("logout via rewrite -> Set-Cookie penghapus sesi (Max-Age=0)", String(r.headers["Set-Cookie"] || "").includes("Max-Age=0"), JSON.stringify(r.headers));
+r = await call(loginHandler, { method: "POST", headers: {}, body: { username: "rangersagasix", password: "test-pass-drive" }, url: "/api/login" });
+check("login biasa tidak ikut ter-logout (mode kosong -> sesi diterbitkan)", r.status === 200 && String(r.headers["Set-Cookie"] || "").includes("Max-Age=604800"), "status=" + r.status);
 
 console.log(`\nHasil: ${pass} lulus, ${fail} gagal, total ${pass + fail} pemeriksaan.`);
 mockStore.close();

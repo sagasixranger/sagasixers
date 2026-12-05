@@ -1751,7 +1751,7 @@
            configured:false dan catatan kecil ini hilang diam-diam;
            generate pengguna tidak pernah terganggu urusan simpan. */
         function saveToGallery(runId, kind, modelName, resultUrl, noteEl) {
-          fetch("/api/gallery-save", {
+          fetch("/api/gallery", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ run_id: runId, type: kind, model_name: modelName, result_url: resultUrl })
